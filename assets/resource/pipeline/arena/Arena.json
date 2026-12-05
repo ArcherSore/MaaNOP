@@ -268,18 +268,18 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "arena/ThemeMainFlag.png",
-                "roi": [ 1030, 85, 75, 60 ],
+                "roi": [ 1030, 60, 75, 60 ],
                 "method": 1
             }
         },
-        "next": [ "ThemeRikudouReached", "ThemeNineWinsReached", "ThemeStartBattle" ]
+        "next": [ "ThemeRikudouReached", "ThemeNineWinsReached", "ThemeHoverStartBattle" ]
     },
     "ThemeRikudouReached": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "template": "arena/ThemeRankRikudouFlag.png",
-                "roi": [ 234, 171, 81, 85 ]
+                "roi": [ 234, 156, 81, 85 ]
             }
         },
         "focus": {
@@ -301,112 +301,52 @@
             "Node.Action.Succeeded": "九胜奖励可领取"
         }
     },
-    "ThemeStartBattle": {
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "template": "arena/ThemeBattleButton.png",
-                "roi": [ 480, 570, 130, 55 ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "next": [ "ArenaSceneLoaded" ]
-    },
-    "ThemeBattleResultPopup": {
-        "recognition": {
-            "type": "Custom",
-            "param": {
-                "custom_recognition": "MatchPopup",
-                "custom_recognition_param": {
-                    "popups": [
-                        { "name": "战斗胜利", "template": "arena/BattleWinPopup.png", "roi": [ 555, 206, 201, 103 ], "target": [ 647, 506, 30, 13 ] },
-                        { "name": "战斗失败", "template": "arena/BattleLosePopup.png", "roi": [ 561, 211, 209, 92 ], "target": [ 649, 493, 44, 13 ] },
-                        { "name": "成为六道", "template": "arena/RankRikudouPopup.png", "roi": [ 557, 205, 206, 101 ], "target": [ 644, 488, 38, 13 ] }
-                    ]
-                }
-            }
-        },
-        "action": "Click"
-    },
-
-    "ArenaSceneLoaded": {
-        "recognition": {
-            "type": "And",
-            "param": {
-                "all_of": [
-                    {
-                        "recognition": {
-                            "type": "TemplateMatch",
-                            "param": {
-                                "template": "arena/BattleSpeedLocked.png",
-                                "roi": [ 870, 614, 69, 69 ]
-                            }
-                        }
-                    },
-                    {
-                        "recognition": {
-                            "type": "ColorMatch",
-                            "param": {
-                                "roi": [ 300, 179, 750, 360 ],
-                                "method": 4,
-                                "lower": [ 12, 12, 12 ],
-                                "upper": [ 255, 255, 255 ],
-                                "count": 100000
-                            }
-                        }
-                    }
-                ]
-            }
-        },
-        "next": [ "ArenaAutoOn", "ArenaAutoOff" ]
-    },
-    "ArenaAutoOn": {
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "template": [ "common/battle/AutoOn.png", "common/battle/AutoOnHover.png" ],
-                "roi": [ 828, 599, 80, 80 ]
-            }
-        },
-        "timeout": 120000,
-        "next": [ "WaitBattleEnd" ],
-        "on_error": [ "ArenaBattleKeepWaiting" ]
-    },
-    "ArenaAutoOff": {
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "template": [ "common/battle/AutoOff.png", "common/battle/AutoOffHover.png" ],
-                "roi": [ 828, 599, 80, 80 ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "timeout": 120000,
-        "next": [ "WaitBattleEnd" ],
-        "on_error": [ "ArenaBattleKeepWaiting" ]
-    },
-    "ArenaBattleKeepWaiting": {
-        "action": "DoNothing",
-        "timeout": 120000,
-        "next": [ "WaitBattleEnd" ],
-        "on_error": [ "ArenaBattleKeepWaiting" ]
-    },
-    "WaitBattleEnd": {
+    "ThemeHoverStartBattle": {
+        "post_delay": 0,
         "rate_limit": 200,
         "recognition": {
             "type": "TemplateMatch",
             "param": {
-                "template": "arena/BattleEnd.png",
-                "roi": [ 611, 415, 121, 69 ]
+                "template": "arena/ThemeBattleButton.png",
+                "roi": [ 495, 555, 100, 45 ],
+                "threshold": 0.92
             }
         },
         "action": {
-            "type": "Click"
+            "type": "Swipe",
+            "param": {
+                "begin": [ 548, 580 ],
+                "end": [ 548, 580 ],
+                "duration": 100,
+                "only_hover": true
+            }
         },
-        "next": [ "[JumpBack]ThemeBattleResultPopup", "WaitThemeMain" ]
+        "next": [ "ThemeStartBattle" ]
+    },
+    "ThemeStartBattle": {
+        "rate_limit": 200,
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 505, 538, 90, 14 ],
+                "method": 40,
+                "lower": [ 5, 150, 200 ],
+                "upper": [ 22, 255, 255 ],
+                "count": 100
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 530, 574, 36, 12 ]
+            }
+        },
+        "timeout": 120000,
+        "anchor": {
+            "CommonBattleSkipSpeed": "RegularArenaWaitBattleEnd",
+            "CommonBattleOutcome": "RegularArenaBattleEnd",
+            "CommonBattleInterrupt": "CommonBattleNoInterrupt"
+        },
+        "next": [ "[Anchor]CommonBattleOutcome", "CommonBattleAutoOn", "CommonBattleAutoOff" ]
     }
 }
