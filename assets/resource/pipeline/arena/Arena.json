@@ -132,7 +132,7 @@
             }
         },
         "action": "Click",
-        "next": [ "[JumpBack]CloseArenaPopup", "RegularArenaMain" ]
+        "next": [ "RegularArenaEntry" ]
     },
     "RegularArenaMain": {
         "pre_delay": 0,
