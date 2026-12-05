@@ -1,0 +1,90 @@
+{
+    "ThemeArena": {
+        "next": [ "WaitThemeMain" ]
+    },
+    "WaitThemeMain": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "arena/ThemeMainFlag.png",
+                "roi": [ 1030, 60, 75, 60 ],
+                "method": 10001
+            }
+        },
+        "next": [ "ThemeRikudouReached", "ThemeNineWinsReached", "ThemeHoverStartBattle" ]
+    },
+    "ThemeRikudouReached": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "arena/ThemeRankRikudouFlag.png",
+                "roi": [ 234, 156, 81, 85 ]
+            }
+        },
+        "focus": {
+            "Node.Action.Succeeded": "六道段位达成"
+        }
+    },
+    "ThemeNineWinsReached": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 290, 525, 81, 64 ],
+                "method": 40,
+                "lower": [ 95, 120, 120 ],
+                "upper": [ 125, 255, 255 ],
+                "count": 100
+            }
+        },
+        "focus": {
+            "Node.Action.Succeeded": "九胜奖励可领取"
+        }
+    },
+    "ThemeHoverStartBattle": {
+        "post_delay": 0,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "arena/ThemeBattleButton.png",
+                "roi": [ 495, 555, 100, 45 ]
+            }
+        },
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [ 548, 580 ],
+                "end": [ 548, 580 ],
+                "duration": 100,
+                "only_hover": true
+            }
+        },
+        "next": [ "ThemeStartBattle" ]
+    },
+    // 悬停后按钮上方出现橙色火焰，以此确认悬停生效再点击。
+    "ThemeStartBattle": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 505, 538, 90, 14 ],
+                "method": 40,
+                "lower": [ 5, 150, 200 ],
+                "upper": [ 22, 255, 255 ],
+                "count": 100
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 530, 574, 36, 12 ]
+            }
+        },
+        // 战斗时长可能超过默认等待。结算后的返回节点由任务的 pipeline_override 指向 WaitThemeMain，日常竞技场默认仍回 RegularArenaMain。
+        "timeout": 120000,
+        "anchor": {
+            "CommonBattleSkipSpeed": "RegularArenaWaitBattleEnd",
+            "CommonBattleOutcome": "RegularArenaBattleEnd",
+            "CommonBattleInterrupt": "CommonBattleNoInterrupt"
+        },
+        "next": [ "[Anchor]CommonBattleOutcome", "CommonBattleAutoOn", "CommonBattleAutoOff" ]
+    }
+}

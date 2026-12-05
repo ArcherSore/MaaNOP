@@ -443,8 +443,7 @@
             "param": {
                 "roi": [ 739, 218, 40, 15 ],
                 "expected": "^[1-9][0-9]*$",
-                "only_rec": true,
-                "threshold": 0.8
+                "only_rec": true
             }
         }
     },

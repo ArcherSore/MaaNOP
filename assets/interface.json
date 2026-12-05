@@ -120,11 +120,19 @@
         },
         {
             "name": "ThemeArena",
-            "label": "主题竞技场（微端）",
+            "label": "主题竞技场",
             "group": [ "LimitedEvent" ],
             "entry": "ThemeArena",
             "description": "自动挑战并托管，达到所选目标后停止；选择「九胜」时，以九胜奖励可领取为准。\n\n请从**主题竞技场主界面**开始。",
-            "option": [ "ThemeArenaEndCondition" ]
+            "option": [ "ThemeArenaEndCondition" ],
+            "pipeline_override": {
+                "RegularArenaClickBattleEndHover": {
+                    "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "RegularArenaResultPopup", "WaitThemeMain" ]
+                },
+                "RegularArenaResultPopup": {
+                    "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "WaitThemeMain" ]
+                }
+            }
         },
         {
             "name": "ShoppingFestivalTask",

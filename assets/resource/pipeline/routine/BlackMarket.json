@@ -2,9 +2,41 @@
     "BlackMarket": {
         "next": [ "ReturnToVillage" ]
     },
+    // 任务栏文字背景复杂时 OCR 会读错字；入口 3 秒内没识别到就回村换一个背景，再回到这里识别。
     "BlackMarketFindEntry": {
         "post_delay": 0,
+        "timeout": 3000,
+        "on_error": [ "BlackMarketReturnVillage" ],
         "next": [ "BlackMarketClickEntry", "BlackMarketDragList" ]
+    },
+    // 不复用 ReturnToVillageClick：它点击后立即识别地图名，在回村前后都成立，不会等角色走完。
+    // 回村后角色移动，画面持续滚动；等整块背景静止再重新识别，个别玩家名字出现或消失不影响相似度。
+    "BlackMarketReturnVillage": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "ReturnToVillageButton" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [ 2, 2, -4, -4 ]
+            }
+        },
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 1200,
+            "target": [ 150, 100, 1000, 600 ],
+            "threshold": 0.9,
+            "rate_limit": 250,
+            "timeout": 8000
+        },
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
+        "max_hit": 5,
+        "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "BlackMarketFindEntry" ]
     },
     "BlackMarketClickEntry": {
         "recognition": {
@@ -16,7 +48,7 @@
                             "type": "OCR",
                             "param": {
                                 "roi": [ 8, 246, 109, 16 ],
-                                "expected": "[黑墨][市中][商角][人入]",
+                                "expected": "[黑墨][市中]",
                                 "only_rec": true
                             }
                         }
@@ -26,7 +58,7 @@
                             "type": "OCR",
                             "param": {
                                 "roi": [ 8, 230, 109, 16 ],
-                                "expected": "[黑墨][市中][商角][人入]",
+                                "expected": "[黑墨][市中]",
                                 "only_rec": true
                             }
                         }
@@ -36,7 +68,7 @@
                             "type": "OCR",
                             "param": {
                                 "roi": [ 8, 214, 109, 16 ],
-                                "expected": "[黑墨][市中][商角][人入]",
+                                "expected": "[黑墨][市中]",
                                 "only_rec": true
                             }
                         }
@@ -46,7 +78,7 @@
                             "type": "OCR",
                             "param": {
                                 "roi": [ 8, 198, 109, 16 ],
-                                "expected": "[黑墨][市中][商角][人入]",
+                                "expected": "[黑墨][市中]",
                                 "only_rec": true
                             }
                         }
@@ -56,7 +88,7 @@
                             "type": "OCR",
                             "param": {
                                 "roi": [ 8, 182, 109, 16 ],
-                                "expected": "[黑墨][市中][商角][人入]",
+                                "expected": "[黑墨][市中]",
                                 "only_rec": true
                             }
                         }
@@ -66,7 +98,7 @@
                             "type": "OCR",
                             "param": {
                                 "roi": [ 8, 166, 109, 16 ],
-                                "expected": "[黑墨][市中][商角][人入]",
+                                "expected": "[黑墨][市中]",
                                 "only_rec": true
                             }
                         }
@@ -82,7 +114,6 @@
             }
         },
         "post_delay": 0,
-        "on_error": [ "BlackMarketFindEntry" ],
         "next": [ "BlackMarketShopReady" ]
     },
     "BlackMarketDragList": {
@@ -110,6 +141,8 @@
             "target": [ 5, 165, 135, 110 ],
             "timeout": 3000
         },
+        "timeout": 3000,
+        "on_error": [ "BlackMarketReturnVillage" ],
         "next": [ "BlackMarketClickEntry" ]
     },
     "BlackMarketShopReady": {

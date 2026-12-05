@@ -140,7 +140,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "timeout": 600000,
-        "next": [ "BossBattleWon" ]
+        "next": [ "BossBattleWon", "BossRewardConfirm" ]
     },
     // 设置托管 / 加速时若已结束，先确认结果，再交回上面的等待节点处理。
     "BossBattleOutcome": {

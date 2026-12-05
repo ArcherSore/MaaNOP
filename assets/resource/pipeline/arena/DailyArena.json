@@ -5,7 +5,9 @@
         "focus": {
             "Node.Action.Succeeded": "开始「竞技场」任务"
         },
-        "anchor": { "RegularArenaMainRoute": "DailyArenaCheckStatus" },
+        "anchor": {
+            "RegularArenaMainRoute": "DailyArenaCheckStatus"
+        },
         "next": [ "RegularArenaEntry" ]
     },
     "DailyArenaCheckStatus": {
@@ -65,12 +67,24 @@
     "DailyArenaEmptyTopText": {
         "pre_delay": 0,
         "post_delay": 0,
-        "recognition": { "type": "OCR", "param": { "roi": [ 232, 332, 105, 35 ], "expected": "[已己]无可挑战" } }
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 232, 332, 105, 35 ],
+                "expected": "[已己]无可挑战"
+            }
+        }
     },
     "DailyArenaEmptyBottomText": {
         "pre_delay": 0,
         "post_delay": 0,
-        "recognition": { "type": "OCR", "param": { "roi": [ 232, 419, 105, 35 ], "expected": "[已己]无可挑战" } }
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 232, 419, 105, 35 ],
+                "expected": "[已己]无可挑战"
+            }
+        }
     },
     "DailyArenaTasksEmpty": {
         "pre_delay": 0,
@@ -91,7 +105,6 @@
     },
     "DailyArenaHoverClaimTop": {
         "post_delay": 0,
-        "rate_limit": 200,
         "recognition": {
             "type": "OCR",
             "param": {
@@ -129,7 +142,9 @@
             }
         },
         "max_hit": 12,
-        "anchor": { "MouseMoveResetAnchor": "MouseMoveReset" },
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
         "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "RegularArenaMain" ]
     },
     // OCR 会把「满」读成「溝」；仅容错满/溝，仍严格区分已和未。
@@ -147,7 +162,6 @@
     },
     "DailyArenaTopUnmet": {
         "post_delay": 0,
-        "rate_limit": 200,
         "recognition": {
             "type": "OCR",
             "param": {
@@ -166,7 +180,6 @@
     },
     "DailyArenaHoverClaimBottom": {
         "post_delay": 0,
-        "rate_limit": 200,
         "recognition": {
             "type": "OCR",
             "param": {
@@ -203,7 +216,9 @@
             }
         },
         "max_hit": 12,
-        "anchor": { "MouseMoveResetAnchor": "MouseMoveReset" },
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
         "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "RegularArenaMain" ]
     },
     "DailyArenaBottomReady": {
@@ -220,7 +235,6 @@
     },
     "DailyArenaBottomUnmet": {
         "post_delay": 0,
-        "rate_limit": 200,
         "recognition": {
             "type": "OCR",
             "param": {
@@ -252,7 +266,6 @@
     },
     "DailyArenaHoverLowerFree": {
         "post_delay": 0,
-        "rate_limit": 200,
         "recognition": {
             "type": "OCR",
             "param": {
@@ -290,7 +303,9 @@
             }
         },
         "max_hit": 3,
-        "anchor": { "MouseMoveResetAnchor": "MouseMoveReset" },
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
         "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "RegularArenaMain" ]
     },
     // 两种说明的 OCR 区域重叠，分开识别以免批量 OCR 干扰。
@@ -301,7 +316,6 @@
     },
     "DailyArenaHoverLowerEmpty": {
         "post_delay": 0,
-        "rate_limit": 200,
         "recognition": {
             "type": "OCR",
             "param": {
@@ -337,7 +351,9 @@
                 "target": [ 718, 404, 22, 8 ]
             }
         },
-        "anchor": { "MouseMoveResetAnchor": "MouseMoveReset" },
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
         "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "DailyArenaLowerReturned" ]
     },
     // 无损用完后先确认弹窗已关闭，再检查上下两张已满足任务；有任意一张仍可战斗。
@@ -374,8 +390,24 @@
                 "all_of": [
                     "RegularArenaOrdersText",
                     "RegularArenaMainBright",
-                    { "sub_name": "DailyArenaBlockedTop", "recognition": { "type": "Or", "param": { "any_of": [ "DailyArenaTopUnmet", "DailyArenaEmptyTopText" ] } } },
-                    { "sub_name": "DailyArenaBlockedBottom", "recognition": { "type": "Or", "param": { "any_of": [ "DailyArenaBottomUnmet", "DailyArenaEmptyBottomText" ] } } }
+                    {
+                        "sub_name": "DailyArenaBlockedTop",
+                        "recognition": {
+                            "type": "Or",
+                            "param": {
+                                "any_of": [ "DailyArenaTopUnmet", "DailyArenaEmptyTopText" ]
+                            }
+                        }
+                    },
+                    {
+                        "sub_name": "DailyArenaBlockedBottom",
+                        "recognition": {
+                            "type": "Or",
+                            "param": {
+                                "any_of": [ "DailyArenaBottomUnmet", "DailyArenaEmptyBottomText" ]
+                            }
+                        }
+                    }
                 ]
             }
         },

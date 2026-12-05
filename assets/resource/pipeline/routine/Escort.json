@@ -695,7 +695,9 @@
                 "custom_action": "PreciseClick"
             }
         },
-        "timeout": 15000,
+        "max_hit": 8,
+        "timeout": 5000,
+        "on_error": [ "EscortResumeRoute" ],
         "next": [ "EscortResumed" ]
     },
     "EscortResumed": {
@@ -704,11 +706,12 @@
         "recognition": {
             "type": "And",
             "param": {
-                "all_of": [ "EscortInProgress" ]
+                "all_of": [ "WalkAutoPathing" ]
             }
         },
-        "timeout": 180000,
-        "next": [ "EscortHoverFinishButton" ]
+        "timeout": 30000,
+        "on_error": [ "EscortResumeRoute" ],
+        "next": [ "EscortHoverFinishButton", "[JumpBack]WalkAutoPathing" ]
     },
     "EscortHoverFinishButton": {
         "recognition": {
