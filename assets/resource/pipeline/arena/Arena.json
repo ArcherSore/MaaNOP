@@ -30,7 +30,96 @@
     "RegularArenaEntry": {
         "pre_delay": 0,
         "post_delay": 0,
-        "next": [ "[JumpBack]CloseArenaPopup", "RegularArenaMain", "RegularArenaOpen" ]
+        "next": [ "[JumpBack]CloseArenaPopup", "[JumpBack]RegularArenaHoverTrialNinja", "RegularArenaMain",
+            "RegularArenaThemeMain", "RegularArenaOpen" ]
+    },
+    "RegularArenaThemeMain": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "arena/ThemeMainFlag.png",
+                "roi": [ 1030, 60, 75, 60 ],
+                "method": 10001
+            }
+        },
+        "next": [ "RegularArenaHoverDailyTab" ]
+    },
+    "RegularArenaHoverDailyTab": {
+        "post_delay": 0,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "arena/DailyTabIdle.png",
+                "roi": [ 905, 70, 45, 50 ]
+            }
+        },
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [ 926, 95 ],
+                "end": [ 926, 95 ],
+                "duration": 100,
+                "only_hover": true
+            }
+        },
+        "next": [ "RegularArenaClickDailyTab" ]
+    },
+    "RegularArenaClickDailyTab": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "arena/DailyTabHover.png",
+                "roi": [ 905, 70, 45, 50 ],
+                "threshold": 0.85
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 920, 90, 12, 10 ]
+            }
+        },
+        "next": [ "[JumpBack]RegularArenaHoverTrialNinja", "RegularArenaMain" ]
+    },
+    "RegularArenaHoverTrialNinja": {
+        "post_delay": 0,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "arena/AddNewTrialNinja.png",
+                "roi": [ 555, 195, 215, 75 ]
+            }
+        },
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [ 677, 480 ],
+                "end": [ 677, 480 ],
+                "duration": 100,
+                "only_hover": true
+            }
+        },
+        "next": [ "RegularArenaClickTrialNinja", "RegularArenaMain" ]
+    },
+    "RegularArenaClickTrialNinja": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 650, 484, 50, 4 ],
+                "method": 4,
+                "lower": [ 235, 190, 0 ],
+                "upper": [ 255, 255, 140 ],
+                "count": 100
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 650, 476, 55, 9 ]
+            }
+        }
     },
     "RegularArenaOpen": {
         "recognition": {
