@@ -133,7 +133,11 @@
             }
         },
         "action": "Click",
-        "next": [ "RegularArenaEntry" ]
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
+        // 切页后，入口落点可能触发巅峰赛悬浮提示，盖住主题页识别图标。
+        "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "RegularArenaEntry" ]
     },
     "RegularArenaMain": {
         "pre_delay": 0,
