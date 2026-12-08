@@ -1,0 +1,193 @@
+{
+    "SageBattlefieldSignup": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "EnterDailyTask",
+                "custom_action_param": {
+                    "row": "SageBattlefieldRow",
+                    "title": "SageBattlefieldDailyTitle",
+                    "page": "limited"
+                }
+            }
+        },
+        "anchor": {
+            "DailyJoinAfterClick": "SageBattlefieldPanelReady"
+        },
+        "next": [ "DailyJoinHover" ]
+    },
+    "SageBattlefieldRow": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "limited/sage_battlefield/ActivityIcon.png",
+                "roi": [ 690, 230, 45, 267 ]
+            }
+        }
+    },
+    "SageBattlefieldDailyTitle": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 763, 210, 78, 26 ],
+                "expected": [ "^仙界战场$" ],
+                "only_rec": true
+            }
+        }
+    },
+    // 倒计时图标亮起时，报名面板才完成淡入，已报名时同样适用。
+    "SageBattlefieldPanelReady": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 849, 531, 47, 16 ],
+                                "expected": [ "^报名参加$", "^进入战场$" ],
+                                "only_rec": true
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [ 767, 233, 19, 18 ],
+                                "method": 40,
+                                "lower": [ 4, 100, 178 ],
+                                "upper": [ 35, 255, 255 ],
+                                "count": 36
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "next": [ "SageBattlefieldAutoEnterChecked", "SageBattlefieldAutoEnterClick" ]
+    },
+    "SageBattlefieldAutoEnterClick": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 613, 535, 4, 5 ],
+                "method": 40,
+                "lower": [ 10, 25, 12 ],
+                "upper": [ 38, 130, 110 ],
+                "count": 8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 612, 538, 4, 4 ]
+            }
+        },
+        "timeout": 2000,
+        "next": [ "SageBattlefieldAutoEnterChecked" ],
+        "on_error": [ "SageBattlefieldAutoEnterChecked", "SageBattlefieldAutoEnterClick" ]
+    },
+    "SageBattlefieldAutoEnterChecked": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 608, 528, 17, 18 ],
+                "method": 40,
+                "lower": [ 39, 115, 68 ],
+                "upper": [ 78, 255, 255 ],
+                "count": 20
+            }
+        },
+        "next": [ "SageBattlefieldOpenCountdown", "SageBattlefieldSignupHover" ]
+    },
+    "SageBattlefieldSignupHover": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [ 858, 533, 36, 3 ],
+                                "method": 40,
+                                "lower": [ 5, 115, 185 ],
+                                "upper": [ 39, 255, 255 ],
+                                "count": 36
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 849, 531, 47, 16 ],
+                                "expected": [ "^报名参加$" ],
+                                "only_rec": true
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [ 860, 536, 24, 9 ],
+                "end": [ 860, 536, 24, 9 ],
+                "duration": 100,
+                "only_hover": true
+            }
+        },
+        "post_delay": 0,
+        "next": [ "SageBattlefieldSignupClick" ]
+    },
+    "SageBattlefieldSignupClick": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 854, 533, 44, 4 ],
+                "method": 40,
+                "lower": [ 17, 91, 215 ],
+                "upper": [ 39, 255, 255 ],
+                "count": 40
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 860, 536, 24, 9 ]
+            }
+        },
+        "next": [ "SageBattlefieldOpenCountdown" ]
+    },
+    "SageBattlefieldOpenCountdown": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 784, 233, 73, 13 ],
+                "expected": [ "^战场开启倒计时" ],
+                "only_rec": true
+            }
+        },
+        "next": [ "SageBattlefieldSignupSuccess" ]
+    },
+    "SageBattlefieldSignupSuccess": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 849, 531, 47, 16 ],
+                "expected": [ "^进入战场$" ],
+                "only_rec": true
+            }
+        }
+    }
+}
