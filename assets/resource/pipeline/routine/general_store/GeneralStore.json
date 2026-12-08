@@ -49,7 +49,6 @@
     },
     "GeneralStoreOpen": {
         "post_delay": 0,
-        "timeout": 8000,
         "next": [ "GeneralStoreClickEntry" ]
     },
     "GeneralStoreClickEntry": {
@@ -66,7 +65,6 @@
         },
         "action": "Click",
         "post_delay": 0,
-        "timeout": 8000,
         "next": [ "GeneralStoreHoverMoonTab" ]
     },
     "GeneralStoreDayTabSelected": {
@@ -74,9 +72,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/DayTabSelected.png",
-                "roi": [ 884, 90, 46, 43 ],
-                "method": 10001,
-                "threshold": 0.85
+                "roi": [ 884, 90, 46, 43 ]
             }
         }
     },
@@ -85,9 +81,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/MoonTab.png",
-                "roi": [ 944, 90, 38, 42 ],
-                "method": 10001,
-                "threshold": 0.85
+                "roi": [ 944, 90, 38, 42 ]
             }
         }
     },
@@ -96,9 +90,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/MoonTabHover.png",
-                "roi": [ 944, 90, 38, 42 ],
-                "method": 10001,
-                "threshold": 0.85
+                "roi": [ 944, 90, 38, 42 ]
             }
         }
     },
@@ -107,9 +99,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/MoonTabSelected.png",
-                "roi": [ 944, 90, 38, 42 ],
-                "method": 10001,
-                "threshold": 0.85
+                "roi": [ 944, 90, 38, 42 ]
             }
         }
     },
@@ -138,7 +128,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 5000,
         "next": [ "GeneralStoreSelectMoonTab" ]
     },
     "GeneralStoreSelectMoonTab": {
@@ -155,7 +144,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 8000,
         "next": [ "GeneralStoreMoonReady" ]
     },
     "GeneralStoreThumb": {
@@ -176,9 +164,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/MoonCurrency.png",
-                "roi": [ 437, 192, 28, 449 ],
-                "method": 10001,
-                "threshold": 0.93
+                "roi": [ 437, 192, 28, 449 ]
             }
         }
     },
@@ -195,7 +181,6 @@
     },
     "GeneralStoreSwitchSignIn": {
         "post_delay": 0,
-        "timeout": 8000,
         "next": [ "GeneralStoreHoverSignInTab" ]
     },
     "GeneralStoreSignInTabBlue": {
@@ -215,9 +200,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/SignInTabSelected.png",
-                "roi": [ 1005, 91, 37, 39 ],
-                "method": 10001,
-                "threshold": 0.85
+                "roi": [ 1005, 91, 37, 39 ]
             }
         }
     },
@@ -226,9 +209,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/SignInTabHover.png",
-                "roi": [ 1005, 91, 37, 39 ],
-                "method": 10001,
-                "threshold": 0.85
+                "roi": [ 1005, 91, 37, 39 ]
             }
         }
     },
@@ -249,7 +230,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 5000,
         "next": [ "GeneralStoreSelectSignInTab" ]
     },
     "GeneralStoreSelectSignInTab": {
@@ -267,7 +247,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 8000,
         "next": [ "GeneralStoreSignInReady" ]
     },
     "GeneralStoreSignInCurrency": {
@@ -280,9 +259,7 @@
                             "type": "TemplateMatch",
                             "param": {
                                 "template": "routine/general_store/SignInCurrency.png",
-                                "roi": [ 436, 185, 28, 467 ],
-                                "method": 10001,
-                                "threshold": 0.95
+                                "roi": [ 436, 185, 28, 467 ]
                             }
                         }
                     },
@@ -291,9 +268,7 @@
                             "type": "TemplateMatch",
                             "param": {
                                 "template": "routine/general_store/SignInCurrency.png",
-                                "roi": [ 715, 185, 28, 467 ],
-                                "method": 10001,
-                                "threshold": 0.95
+                                "roi": [ 715, 185, 28, 467 ]
                             }
                         }
                     }
@@ -321,7 +296,6 @@
     },
     "GeneralStoreReadPage": {
         "post_delay": 0,
-        "timeout": 4500,
         "next": [ "GeneralStorePage" ]
     },
     "GeneralStorePage": {
@@ -350,11 +324,10 @@
             "target": [ 945, 200, 16, 450 ],
             "timeout": 3000
         },
-        "timeout": 4500,
         "next": [ "GeneralStoreClickThumb" ]
     },
     "GeneralStoreClickThumb": {
-        // 拖动结束后货架并未对齐滑块，点一下滑块才会严格归位
+        // 滑块到位时货架可能仍未对齐，原地双击后再等待货架稳定。
         "recognition": {
             "type": "And",
             "param": {
@@ -363,18 +336,18 @@
             }
         },
         "action": "Click",
+        "repeat": 2,
+        "repeat_delay": 80,
         "post_delay": 0,
         "post_wait_freezes": {
             "time": 300,
             "target": [ 270, 200, 400, 430 ],
             "timeout": 3000
         },
-        "timeout": 4500,
         "next": [ "GeneralStorePage" ]
     },
     "GeneralStoreFindProduct": {
         "post_delay": 0,
-        "timeout": 4500,
         "next": [ "GeneralStoreProductVisible", "GeneralStorePurchaseVerified" ]
     },
     "GeneralStoreProduct": {
@@ -382,9 +355,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/TrainingPotion.png",
-                "roi": [ 663, 178, 60, 460 ],
-                "method": 10001,
-                "threshold": 0.88
+                "roi": [ 663, 178, 60, 460 ]
             }
         }
     },
@@ -425,7 +396,6 @@
     },
     "GeneralStoreReadProduct": {
         "post_delay": 0,
-        "timeout": 4000,
         "next": [ "GeneralStoreFundsInsufficient", "GeneralStoreProductDetails" ]
     },
     "GeneralStoreProductDetails": {
@@ -454,7 +424,6 @@
             "SecondaryPasswordDismissedNext": "GeneralStoreLeave"
         },
         "post_delay": 0,
-        "timeout": 4000,
         "next": [ "GeneralStoreSelectQuantity" ]
     },
     "GeneralStoreSelectQuantity": {
@@ -472,7 +441,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 4000,
         "next": [ "GeneralStorePasteQuantity" ]
     },
     "GeneralStoreQuantitySelected": {
@@ -502,7 +470,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 4500,
         "next": [ "GeneralStoreHoverBuy" ]
     },
     "GeneralStoreHoverBuy": {
@@ -516,7 +483,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 4500,
         "next": [ "GeneralStoreClickBuy" ]
     },
     "GeneralStoreBuyHighlighted": {
@@ -545,7 +511,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 10000,
         "next": [
             "[Anchor]GeneralStorePasswordRoute",
             "GeneralStoreHoverConfirm"
@@ -556,7 +521,6 @@
             "GeneralStorePasswordRoute": ""
         },
         "post_delay": 0,
-        "timeout": 4500,
         "next": [ "GeneralStoreHoverBuy" ]
     },
     "GeneralStoreConfirmText": {
@@ -596,7 +560,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 4500,
         "next": [ "GeneralStoreConfirm" ]
     },
     "GeneralStoreConfirmHighlighted": {
@@ -626,7 +589,6 @@
         },
         "max_hit": 1,
         "post_delay": 0,
-        "timeout": 10000,
         "next": [ "GeneralStoreFundsInsufficient", "GeneralStorePurchaseVerified" ]
     },
     "GeneralStoreSoldOutSign": {
@@ -634,9 +596,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "routine/general_store/SoldOutSign.png",
-                "roi": [ 664, 180, 110, 61 ],
-                "method": 10001,
-                "threshold": 0.94
+                "roi": [ 664, 180, 110, 61 ]
             }
         }
     },
@@ -652,7 +612,6 @@
     },
     "GeneralStoreLeave": {
         "post_delay": 0,
-        "timeout": 5000,
         "next": [ "GeneralStoreHoverClose" ]
     },
     "GeneralStoreCloseIcon": {
@@ -660,9 +619,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": [ "common/popup/RedClose.png", "common/popup/RedCloseHover.png" ],
-                "roi": [ 1112, 93, 32, 32 ],
-                "method": 10001,
-                "threshold": 0.86
+                "roi": [ 1112, 93, 32, 32 ]
             }
         }
     },
@@ -671,9 +628,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "common/popup/RedCloseHover.png",
-                "roi": [ 1112, 93, 32, 32 ],
-                "method": 10001,
-                "threshold": 0.9
+                "roi": [ 1112, 93, 32, 32 ]
             }
         }
     },
@@ -694,7 +649,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 4500,
         "next": [ "GeneralStoreClose" ]
     },
     "GeneralStoreClose": {
@@ -711,7 +665,6 @@
             }
         },
         "post_delay": 0,
-        "timeout": 8000,
         "next": [ "LoginMapVisible" ]
     }
 }
