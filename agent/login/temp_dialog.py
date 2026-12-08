@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from maa.controller import Win32Controller
+from maa.custom_action import CustomAction
 from maa.define import MaaWin32InputMethodEnum, MaaWin32ScreencapMethodEnum
 from maa.resource import Resource
 from maa.tasker import Tasker
@@ -18,6 +19,78 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from login.compare_account import CompareAccount  # noqa: E402
 
 DIALOG_WAIT_SECONDS = 10  # 等待多开窗口出现的上限
+MAX_SCROLLS = 50
+
+
+class ScanAccounts(CustomAction):
+    def __init__(self, uin):
+        super().__init__()
+        self.uin = uin
+        self.seen = []
+        self.match = None
+        self.not_listed = False
+
+    def run(self, context, argv):
+        for page in range(MAX_SCROLLS + 1):
+            frame = context.tasker.controller.post_screencap().wait().get()
+            if context.tasker.stopping or frame is None:
+                return False
+            badges = context.run_recognition("TempDialogAvatarBadge", frame)
+            if context.tasker.stopping or not badges or not badges.hit:
+                return False
+
+            boxes = sorted(tuple(result.box) for result in badges.filtered_results)
+            boxes = [box for box in boxes if 30 <= box[2] <= 55 and 28 <= box[3] <= 50]
+            if not boxes:
+                print("未定位到头像的 QQ 徽标")
+                return False
+
+            # 翻一次只露出最右边的新头像，前面的已经查过。
+            for x, y, width, height in (boxes if page == 0 else boxes[-1:]):
+                center_x, center_y = x + width // 2, y + height // 2
+                # 徽标在头像右下角，号码行在头像下方。
+                number_roi = [center_x - 137, center_y + 30, 170, 48]
+                probe = context.run_task(
+                    "TempDialogProbe",
+                    {
+                        "TempDialogProbe": {
+                            "recognition": {
+                                "param": {
+                                    "roi": number_roi,
+                                },
+                            },
+                        },
+                        "TempDialogAccountMatch": {
+                            "recognition": {
+                                "param": {
+                                    "custom_recognition_param": {
+                                        "uin": self.uin,
+                                        "source": "TempDialogReadNumber",
+                                        "threshold": 0.85,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                )
+                if context.tasker.stopping or not probe or not probe.status.succeeded:
+                    return False
+                read_node = next(node for node in probe.nodes if node.name == "TempDialogReadNumber")
+                ocr = read_node.recognition.best_result.sub_results[0]
+                self.seen.append(ocr.best_result.text.strip() if ocr.hit and ocr.best_result else None)
+                if probe.nodes[-1].name == "TempDialogAccountMatch":
+                    self.match = probe.nodes[-1].recognition.best_result.detail
+                    return True
+
+            if page == MAX_SCROLLS:
+                break
+            advanced = context.run_task("TempDialogAfterSlots")
+            if context.tasker.stopping or not advanced or not advanced.status.succeeded:
+                return False
+            if advanced.nodes[-1].name == "TempDialogNotListed":
+                self.not_listed = all(number is not None for number in self.seen)
+                return False
+        return False
 
 
 def main():
@@ -55,33 +128,31 @@ def main():
     if not resource.post_bundle(bundle).wait().succeeded:
         print("加载资源包失败")
         return 1
-    resource.register_custom_recognition("CompareWebAccount", CompareAccount())
+    scanner = ScanAccounts(uin)
+    if not resource.register_custom_recognition("CompareWebAccount", CompareAccount()):
+        print("注册 QQ 号比较失败")
+        return 1
+    if not resource.register_custom_action("TempDialogScanAccounts", scanner):
+        print("注册选号动作失败")
+        return 1
 
     tasker = Tasker()
     if not tasker.bind(resource, controller):
         print("绑定 Tasker 失败")
         return 1
-    detail = tasker.post_task("TempDialogStart", {
-        "TempDialogAccountMatch": {"recognition": {"param": {"custom_recognition_param": {
-            "uin": uin, "source": "TempDialogReadNumber", "threshold": 0.85}}}}
-    }).wait().get()
+    job = tasker.post_task("TempDialogStart").wait()
+    detail = job.get()
     nodes = detail.nodes if detail else []
     print("路径：", " → ".join(node.name for node in nodes))
 
     # 读到的号码按顺序列出，找不到号或点错号时先看这里（OCR 误读、号码相近会误匹配）。
-    seen = []
-    for node in nodes:
-        if node.name == "TempDialogReadNumber":
-            ocr = node.recognition.best_result.sub_results[0]
-            seen.append(ocr.best_result.text.strip() if ocr.hit and ocr.best_result else "（空槽）")
-    print("读到的号码：", "、".join(seen) or "无")
+    print("读到的号码：", "、".join(number or "（未读到）" for number in scanner.seen) or "无")
 
-    matched = next((node for node in nodes if node.name == "TempDialogAccountMatch"), None)
-    if matched:
-        compare = matched.recognition.best_result.detail
+    if job.succeeded and scanner.match:
+        compare = scanner.match
         print(f"命中 {compare['uin']}，与 {uin} 相似度 {compare['similarity']:.2f}")
         return 0
-    return 3 if any(node.name == "TempDialogNotListed" for node in nodes) else 1
+    return 3 if scanner.not_listed else 1
 
 
 if __name__ == "__main__":
