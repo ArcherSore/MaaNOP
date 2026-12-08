@@ -193,11 +193,10 @@
     // 「托管中」面板在切地图加载时不可见。
     "AutoManagePanelTitle": {
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
-                "template": "routine/auto_management/PanelTitle.png",
                 "roi": [ 40, 413, 76, 54 ],
-                "threshold": 0.85
+                "expected": "^托管中$"
             }
         }
     },
