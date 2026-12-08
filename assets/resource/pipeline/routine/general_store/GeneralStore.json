@@ -327,7 +327,7 @@
         "next": [ "GeneralStoreClickThumb" ]
     },
     "GeneralStoreClickThumb": {
-        // 拖动结束后货架并未对齐滑块，点一下滑块才会严格归位
+        // 滑块到位时货架可能仍未对齐，原地双击后再等待货架稳定。
         "recognition": {
             "type": "And",
             "param": {
@@ -336,6 +336,8 @@
             }
         },
         "action": "Click",
+        "repeat": 2,
+        "repeat_delay": 80,
         "post_delay": 0,
         "post_wait_freezes": {
             "time": 300,
