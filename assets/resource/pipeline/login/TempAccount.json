@@ -2,24 +2,35 @@
     // 登录小号组件。调用方节点设置锚点 ServerSelected=LoginPopupAppears、LoginComplete=登录后的去向，next 指向 TempAccountOpenMulti（例：TaskMerchantStart），
     // 并用 pipeline_override 把 GetNextServer 的 next 接到 WebLoginReady（新标签页的登录入口页与 WebLoginReady 画面相同，无需刷新）。
 
-    // 按钮随已开标签数右移，所以整行匹配。用模板不用 OCR：OCR 会把标签和按钮合成一个框。
-    // 模板只取按钮内部，避开平行四边形的边角。
+    // 按钮会随标签数右移。扫到窗口右缘时缩窄纵向区域，减少 OCR 合并相邻标签的情况。
     "TempAccountOpenMulti": {
         "pre_delay": 0,
         "post_delay": 0,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "Or",
             "param": {
-                "template": "login/TempAccountMultiOpen.png",
-                "roi": [ 0, 0, 1100, 32 ],
-                "threshold": 0.8
+                "any_of": [
+                    {
+                        "recognition": "OCR",
+                        "roi": [ 72, 3, 1028, 23 ],
+                        "expected": "^\\s*[+＋]\\s*账号多开\\s*$"
+                    },
+                    {
+                        "recognition": "OCR",
+                        "roi": [ 72, 3, 0, 22 ],
+                        "expected": "^\\s*[+＋]\\s*账号多开\\s*$"
+                    }
+                ]
             }
         },
-        // 按钮是平行四边形，边角在按钮外，点击框缩到模板内部。
-        "anchor": { "TempAccountTabButton": "TempAccountOpenMulti" },
+        "anchor": {
+            "TempAccountTabButton": "TempAccountOpenMulti"
+        },
         "action": {
-            "type": "Click",
-            "param": { "target": true, "target_offset": [ 4, 1, -8, -2 ] }
+            "type": "Custom",
+            "param": {
+                "custom_action": "PreciseClick"
+            }
         },
         "next": [ "TempAccountDialog" ]
     },
@@ -35,22 +46,22 @@
         },
         "next": [ "TempAccountTabOpened" ]
     },
-    // 先确认新标签已出现（按钮右移，原位置的按钮消失）再等选服页，
-    // 否则旧标签的画面可能先命中 ReChooseServer。
+    // 必须在右侧重新读到按钮，避免 OCR 漏读时误把旧标签上的选服页当成新标签。锚点内允许加号被读成「十」。
     "TempAccountTabOpened": {
         "pre_delay": 0,
         "post_delay": 0,
         "timeout": 60000,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
-                "template": "login/TempAccountMultiOpen.png",
                 "roi": "[Anchor]TempAccountTabButton",
-                "roi_offset": [ -4, -3, 8, 6 ],
-                "threshold": 0.8
+                "roi_offset": [ 80, -1, 32, 2 ],
+                "expected": "^\\s*[+＋十]\\s*账号多开\\s*$"
             }
         },
-        "inverse": true,
+        "anchor": {
+            "TempAccountOpenedButton": "TempAccountTabOpened"
+        },
         "next": [ "TempAccountPageReady" ]
     },
     "TempAccountPageReady": {
@@ -63,69 +74,54 @@
         "next": [ "SetServerRegion" ]
     },
 
-    // 关闭小号：关最右的标签（刚开的小号），只在业务正常结束后进入。× 在按钮模板左侧。
-    // 关闭后按钮左移一个标签宽度，所以「按钮离开原位置」即成功。重试必须在原位置匹配：
-    // 点击已生效但画面未刷新时，整行匹配会点到下一个标签（主号）的 ×。
+    // 用开小号时记录的位置限定按钮和关闭符号，重试也只能点击同一个标签。
     "TempAccountCloseTab": {
         "pre_delay": 0,
         "post_delay": 0,
+        "timeout": 3000,
+        "max_hit": 4,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "template": "login/TempAccountMultiOpen.png",
-                "roi": [ 0, 0, 1100, 32 ],
-                "threshold": 0.8
+                "all_of": [
+                    {
+                        "sub_name": "multi",
+                        "recognition": "OCR",
+                        "roi": "[Anchor]TempAccountOpenedButton",
+                        "roi_offset": [ -3, -2, 6, 4 ],
+                        "expected": "^\\s*[+＋十]\\s*账号多开\\s*$"
+                    },
+                    {
+                        "recognition": "OCR",
+                        "roi": "multi",
+                        "roi_offset": [ -23, 4, -42, -2 ],
+                        "only_rec": true,
+                        "expected": "^\\s*[×xX]\\s*$"
+                    }
+                ],
+                "box_index": 1
             }
         },
-        "anchor": { "TempAccountTabButton": "TempAccountCloseTab" },
         "action": {
-            "type": "Click",
-            "param": { "target": true, "target_offset": [ -22, 6, -47, -7 ] }
+            "type": "Custom",
+            "param": {
+                "custom_action": "PreciseClick"
+            }
         },
-        "post_wait_freezes": {
-            "time": 300,
-            "target": [ 0, 0, 1100, 32 ],
-            "rate_limit": 100,
-            "timeout": 3000
-        },
-        "next": [ "TempAccountTabClosed", "TempAccountCloseTabRetry" ]
+        "next": [ "TempAccountTabClosed" ],
+        "on_error": [ "TempAccountTabClosed", "TempAccountCloseTab" ]
     },
     "TempAccountTabClosed": {
         "pre_delay": 0,
         "post_delay": 0,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
-                "template": "login/TempAccountMultiOpen.png",
                 "roi": "[Anchor]TempAccountTabButton",
-                "roi_offset": [ -4, -3, 8, 6 ],
-                "threshold": 0.8
+                "roi_offset": [ -4, -2, 10, 4 ],
+                "expected": "^\\s*[+＋十]\\s*账号多开\\s*$"
             }
-        },
-        "inverse": true
-    },
-    "TempAccountCloseTabRetry": {
-        "max_hit": 3,
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "template": "login/TempAccountMultiOpen.png",
-                "roi": "[Anchor]TempAccountTabButton",
-                "roi_offset": [ -4, -3, 8, 6 ],
-                "threshold": 0.8
-            }
-        },
-        "action": {
-            "type": "Click",
-            "param": { "target": true, "target_offset": [ -22, 6, -47, -7 ] }
-        },
-        "post_wait_freezes": {
-            "time": 300,
-            "target": [ 0, 0, 1100, 32 ],
-            "rate_limit": 100,
-            "timeout": 3000
-        },
-        "next": [ "TempAccountTabClosed", "TempAccountCloseTabRetry" ]
+        }
     },
 
     // 以下节点只在对话框窗口的控制器上运行，坐标为该窗口 720×978 截图坐标。
