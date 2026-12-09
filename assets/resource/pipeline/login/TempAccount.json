@@ -91,6 +91,45 @@
         }
     },
 
+    // 标签标题可重复；选中标签底部是连续的白底。
+    "TempAccountActiveTab": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 72, 23, 0, 2 ],
+                "method": 4,
+                "lower": [ 240, 240, 240 ],
+                "upper": [ 255, 255, 255 ],
+                "count": 120,
+                "connected": true
+            }
+        }
+    },
+    "TempAccountSwitchTab": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target": [ 0, 0, 0, 0 ]
+            }
+        },
+        "next": [ "TempAccountClickTab" ]
+    },
+    "TempAccountClickTab": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 0, 0, 0, 0 ]
+            }
+        },
+        "next": [ "TempAccountActiveTab" ]
+    },
+
     // 以下节点只在对话框窗口的控制器上运行，按 720 像素宽的截图识别。
     // 悬停后头像下方的昵称换成 QQ 号；槽 ROI 是号码位置，点击点用 target_offset 移到头像中心。
     "TempDialogStart": {

@@ -3,7 +3,55 @@
     "PowerfulBoss": {
         "pre_delay": 0,
         "post_delay": 0,
+        "anchor": {
+            "BossAfterWindowClosed": "BossDone"
+        },
+        "next": [ "BossOpenCheckWindow" ]
+    },
+    "BossOpenCheckWindow": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear", "BossGotoWindow" ],
+                "box_index": 1
+            }
+        },
+        "action": "Click",
+        "next": [ "BossAttemptsNone", "BossCloseCheckWindow" ]
+    },
+    "BossCloseCheckWindow": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "BossWindowFooter", "BossAttemptsLeft" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 947, 233, 6, 6 ]
+            }
+        },
+        "next": [ "BossCheckMapReady" ]
+    },
+    "BossCheckMapReady": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "MatchWithout",
+                "custom_recognition_param": {
+                    "match": "DailyMapClear",
+                    "without": "BossWindowFooter"
+                }
+            }
+        },
         "next": [ "BossSetTeam" ]
+    },
+    "BossDone": {
+        "pre_delay": 0,
+        "post_delay": 0
     },
     "BossSetTeam": {
         "action": {
@@ -16,7 +64,6 @@
         "next": [ "BossGotoWindow" ]
     },
     "BossGotoWindow": {
-        "rate_limit": 200,
         "recognition": {
             "type": "Custom",
             "param": {
@@ -27,17 +74,15 @@
             }
         },
         "action": "Click",
-        "timeout": 10000,
         "next": [ "BossAttemptsNone", "BossEnterBattle" ]
     },
     // 「本周可用普通奖励次数」是强者降临窗口独有标识。
     "BossWindowFooter": {
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
-                "template": "routine/powerful_boss/WindowFooter.png",
-                "roi": [ 500, 557, 150, 40 ],
-                "threshold": 0.9
+                "roi": [ 500, 557, 132, 40 ],
+                "expected": "本周可用[普音]通奖励次数"
             }
         }
     },
@@ -61,7 +106,7 @@
                             "type": "OCR",
                             "param": {
                                 "roi": [ 632, 567, 28, 22 ],
-                                "expected": [ "0" ]
+                                "expected": [ "^0$" ]
                             }
                         }
                     }
@@ -71,10 +116,9 @@
         "action": {
             "type": "Click",
             "param": {
-                "target": [ 942, 228, 18, 18 ]
+                "target": [ 947, 233, 6, 6 ]
             }
         },
-        "timeout": 5000,
         "next": [ "BossWindowClosed" ]
     },
     "BossEnterBattle": {
@@ -89,8 +133,7 @@
                             "type": "TemplateMatch",
                             "param": {
                                 "template": "routine/powerful_boss/EnterBattle.png",
-                                "roi": [ 490, 434, 150, 55 ],
-                                "threshold": 0.9
+                                "roi": [ 490, 434, 150, 55 ]
                             }
                         }
                     }
@@ -127,13 +170,13 @@
         "recognition": {
             "type": "And",
             "param": {
-                "all_of": [ "BossWindowFooter" ]
+                "all_of": [ "BossCheckMapReady" ]
             }
         },
-        "inverse": true,
         "focus": {
             "Node.Recognition.Succeeded": "「强者降临」本周普通奖励次数已用完"
-        }
+        },
+        "next": [ "[Anchor]BossAfterWindowClosed" ]
     },
 
     "BossBattleWait": {

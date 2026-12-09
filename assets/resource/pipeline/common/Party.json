@@ -1,0 +1,213 @@
+{
+    // 入口须未组队；创建、退队各点击一次，等待悬停高亮变化。
+    "CommonPartyIconHighlighted": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 1195, 59, 7, 7 ],
+                "method": 40,
+                "lower": [ 0, 0, 235 ],
+                "upper": [ 180, 25, 255 ],
+                "count": 25
+            }
+        }
+    },
+    "CommonPartyCreate": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1193, 60, 10, 10 ]
+            }
+        },
+        "next": [ "CommonPartyCreateClick" ]
+    },
+
+    "CommonPartyCreateClick": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 740, 514, 150, 50 ],
+                "expected": "^创[建律津]队伍$"
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 782, 530, 50, 14 ]
+            }
+        },
+        "next": [ "CommonPartyCreateConfirm" ]
+    },
+    "CommonPartyCreateConfirm": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "template": "common/party/TeamCreateTitle.png",
+                "roi": [ 600, 279, 150, 50 ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 600, 431, 50, 12 ]
+            }
+        },
+        "next": [ "CommonPartyHoverAfterCreate" ]
+    },
+    "CommonPartyHoverAfterCreate": {
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [ 1193, 60, 10, 10 ],
+                "end": [ 1193, 60, 10, 10 ],
+                "duration": 100,
+                "only_hover": true
+            }
+        },
+        "next": [ "CommonPartyReopen" ]
+    },
+    "CommonPartyReopen": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear", "CommonPartyIconHighlighted" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1193, 60, 10, 10 ]
+            }
+        },
+        "next": [ "CommonPartyDisableAutoJoin" ]
+    },
+    "CommonPartyWindowLabel": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 480, 531, 140, 38 ],
+                "expected": "允许玩家\\s*自动加入"
+            }
+        }
+    },
+    "CommonPartyAutoJoinChecked": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 496, 539, 22, 22 ],
+                "method": 40,
+                "lower": [ 40, 120, 120 ],
+                "upper": [ 85, 255, 255 ],
+                "count": 15
+            }
+        }
+    },
+    // 新队伍默认勾选；取消一次后确认绿勾消失。
+    "CommonPartyDisableAutoJoin": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "CommonPartyWindowLabel" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 499, 545, 11, 11 ]
+            }
+        },
+        "next": [ "CommonPartyCloseWindow" ]
+    },
+    "CommonPartyCloseWindow": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "MatchWithout",
+                "custom_recognition_param": {
+                    "match": "CommonPartyWindowLabel",
+                    "without": "CommonPartyAutoJoinChecked"
+                }
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 863, 204, 11, 11 ]
+            }
+        },
+        "next": [ "CommonPartyCreated" ]
+    },
+    "CommonPartyCreated": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear" ]
+            }
+        }
+    },
+
+    "CommonPartyLeaveButton": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 248, 130, 40, 13 ],
+                "method": 40,
+                "lower": [ 95, 200, 60 ],
+                "upper": [ 108, 255, 255 ],
+                "count": 40
+            }
+        }
+    },
+    "CommonPartyLeave": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "CommonPartyLeaveButton" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 255, 132, 28, 8 ]
+            }
+        },
+        "next": [ "CommonPartyHoverAfterLeave" ]
+    },
+    "CommonPartyHoverAfterLeave": {
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [ 1193, 60, 10, 10 ],
+                "end": [ 1193, 60, 10, 10 ],
+                "duration": 100,
+                "only_hover": true
+            }
+        },
+        "next": [ "CommonPartyLeft" ]
+    },
+    // 组队图标在队伍内也会悬停高亮，须等退队按钮消失。
+    "CommonPartyLeft": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "MatchWithout",
+                "custom_recognition_param": {
+                    "match": "CommonPartyIconHighlighted",
+                    "without": "CommonPartyLeaveButton"
+                }
+            }
+        },
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
+        "next": [ "[Anchor]MouseMoveResetAnchor" ]
+    }
+}
