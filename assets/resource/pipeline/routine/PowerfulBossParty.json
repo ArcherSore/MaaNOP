@@ -19,10 +19,12 @@
             "uin_1": "",
             "region_1": "public",
             "server_1": "1000",
+            "team_1": 1,
             "role_2": "",
             "uin_2": "",
             "region_2": "public",
-            "server_2": "1000"
+            "server_2": "1000",
+            "team_2": 1
         },
         "next": [ "BossGotoWindow" ]
     },
@@ -35,10 +37,8 @@
         },
         "next": [ "TempAccountOpenMulti" ]
     },
-    // 小号地图就绪后先留出稳定时间，再切回主号。
     "BossAltAccountReady": {
         "pre_delay": 0,
-        "post_delay": 1000,
         "recognition": {
             "type": "And",
             "param": {
@@ -397,7 +397,7 @@
             }
         },
         "attach": {
-            "tabs": []
+            "tabs": [ ]
         }
     },
     "BossCloseAltTab": {

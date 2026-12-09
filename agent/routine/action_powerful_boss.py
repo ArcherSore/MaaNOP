@@ -97,6 +97,22 @@ class BossPrepareAltAccounts(CustomAction):
             alt_x = ready.recognition.box[0] + ready.recognition.box[2] // 2
             if not before[0] < alt_x < after[0]:
                 return False
+
+            selected = login.run_task("BossSetTeam", {
+                "BossSetTeam": {
+                    "action": {
+                        "param": {
+                            "custom_action_param": config[f"team_{index}"],
+                        },
+                    },
+                    "next": [],
+                },
+            })
+            if context.tasker.stopping or not selected or not selected.nodes:
+                return False
+            if selected.nodes[-1].name != "BossSetTeam" or not selected.nodes[-1].completed:
+                return False
+
             tabs.append({
                 "x": alt_x,
                 "before": before,
