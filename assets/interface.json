@@ -289,8 +289,16 @@
             "label": "强者降临",
             "group": [ "Weekly" ],
             "entry": "PowerfulBoss",
-            "description": "**单人**反复挑战并领奖，直到本周普通奖励次数用完。\n\n沿用游戏记住的难度，请提前选好能打过的难度；不会自动补充体力。",
-            "option": [ "BossTeam" ]
+            "description": "支持单人、双人和三人，反复挑战并领奖，直到主号的本周普通奖励次数用完。\n\n双人或三人模式请填写各小号的完整游戏角色名，提前将各小号添加到主号的好友列表，并确认小号 QQ 出现在账号多开窗口的头像列表中。任务会邀请搜索结果中的第一位好友。\n\n沿用游戏记住的难度，请提前选好能打过的难度；不会自动补充体力。",
+            "option": [ "BossTeam", "BossPartyMode" ],
+            "pipeline_override": {
+                "CommonPartyCreated": {
+                    "next": [ "BossPrepareAltAccounts" ]
+                },
+                "CommonPartyLeft": {
+                    "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "BossCloseAltAccounts" ]
+                }
+            }
         },
         {
             "name": "NinjaQuiz",
@@ -1028,6 +1036,215 @@
                 }
             }
         },
+        "BossPartyMode": {
+            "type": "select",
+            "label": "组队人数",
+            "default_case": "Solo",
+            "cases": [
+                {
+                    "name": "Solo",
+                    "label": "单人"
+                },
+                {
+                    "name": "Duo",
+                    "label": "双人",
+                    "option": [ "BossAlt1", "BossAlt1Region" ],
+                    "pipeline_override": {
+                        "BossSetTeam": {
+                            "next": [ "CommonPartyCreate" ]
+                        },
+                        "BossGotoWindow": {
+                            "anchor": {
+                                "BossAfterWindowClosed": "CommonPartyLeave"
+                            }
+                        },
+                        "BossPrepareAltAccounts": {
+                            "attach": {
+                                "count": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Trio",
+                    "label": "三人",
+                    "option": [ "BossAlt1", "BossAlt1Region", "BossAlt2", "BossAlt2Region" ],
+                    "pipeline_override": {
+                        "BossSetTeam": {
+                            "next": [ "CommonPartyCreate" ]
+                        },
+                        "BossGotoWindow": {
+                            "anchor": {
+                                "BossAfterWindowClosed": "CommonPartyLeave"
+                            }
+                        },
+                        "BossPrepareAltAccounts": {
+                            "attach": {
+                                "count": 2
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "BossAlt1": {
+            "type": "input",
+            "label": "小号 1",
+            "inputs": [
+                {
+                    "name": "role",
+                    "label": "小号 1 角色名",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^\\S(?:.*\\S)?$",
+                    "pattern_msg": "请输入完整游戏角色名"
+                },
+                {
+                    "name": "uin",
+                    "label": "小号 1 QQ 号",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^[1-9][0-9]{4,11}$",
+                    "pattern_msg": "请输入 5～12 位 QQ 号"
+                },
+                {
+                    "name": "server",
+                    "label": "小号 1 服务器编号",
+                    "default": "1000",
+                    "pipeline_type": "string",
+                    "verify": "^[1-9][0-9]*$",
+                    "pattern_msg": "请输入一个正整数服务器编号"
+                }
+            ],
+            "pipeline_override": {
+                "BossPrepareAltAccounts": {
+                    "attach": {
+                        "role_1": "{role}",
+                        "uin_1": "{uin}",
+                        "server_1": "{server}"
+                    }
+                }
+            }
+        },
+        "BossAlt1Region": {
+            "type": "select",
+            "label": "小号 1 大区类型",
+            "default_case": "Public",
+            "cases": [
+                {
+                    "name": "Public",
+                    "label": "公测",
+                    "pipeline_override": {
+                        "BossPrepareAltAccounts": {
+                            "attach": {
+                                "region_1": "public"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "NonWipe",
+                    "label": "不删档",
+                    "pipeline_override": {
+                        "BossPrepareAltAccounts": {
+                            "attach": {
+                                "region_1": "non_wipe"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Alliance",
+                    "label": "联盟",
+                    "pipeline_override": {
+                        "BossPrepareAltAccounts": {
+                            "attach": {
+                                "region_1": "alliance"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "BossAlt2": {
+            "type": "input",
+            "label": "小号 2",
+            "inputs": [
+                {
+                    "name": "role",
+                    "label": "小号 2 角色名",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^\\S(?:.*\\S)?$",
+                    "pattern_msg": "请输入完整游戏角色名"
+                },
+                {
+                    "name": "uin",
+                    "label": "小号 2 QQ 号",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^[1-9][0-9]{4,11}$",
+                    "pattern_msg": "请输入 5～12 位 QQ 号"
+                },
+                {
+                    "name": "server",
+                    "label": "小号 2 服务器编号",
+                    "default": "1000",
+                    "pipeline_type": "string",
+                    "verify": "^[1-9][0-9]*$",
+                    "pattern_msg": "请输入一个正整数服务器编号"
+                }
+            ],
+            "pipeline_override": {
+                "BossPrepareAltAccounts": {
+                    "attach": {
+                        "role_2": "{role}",
+                        "uin_2": "{uin}",
+                        "server_2": "{server}"
+                    }
+                }
+            }
+        },
+        "BossAlt2Region": {
+            "type": "select",
+            "label": "小号 2 大区类型",
+            "default_case": "Public",
+            "cases": [
+                {
+                    "name": "Public",
+                    "label": "公测",
+                    "pipeline_override": {
+                        "BossPrepareAltAccounts": {
+                            "attach": {
+                                "region_2": "public"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "NonWipe",
+                    "label": "不删档",
+                    "pipeline_override": {
+                        "BossPrepareAltAccounts": {
+                            "attach": {
+                                "region_2": "non_wipe"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Alliance",
+                    "label": "联盟",
+                    "pipeline_override": {
+                        "BossPrepareAltAccounts": {
+                            "attach": {
+                                "region_2": "alliance"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
         "WantedTeam": {
             "type": "input",
             "label": "",
@@ -1230,10 +1447,26 @@
                     "label": "单人组队",
                     "pipeline_override": {
                         "WantedTeamGate": {
-                            "next": [ "WantedTeamOpen" ]
+                            "next": [ "CommonPartyCreate" ]
                         },
                         "ReturnToVillageDone": {
-                            "next": [ "WantedTeamExit" ]
+                            "next": [ "CommonPartyLeave" ]
+                        },
+                        "CommonPartyCreate": {
+                            "focus": {
+                                "Node.PipelineNode.Failed": "通缉任务失败：点了组队按钮，但窗口没有打开"
+                            }
+                        },
+                        "CommonPartyCreated": {
+                            "focus": {
+                                "Node.Recognition.Succeeded": "已创建单人队伍，并取消「允许玩家自动加入」"
+                            },
+                            "next": [ "WantedOpenDaily" ]
+                        },
+                        "CommonPartyLeft": {
+                            "focus": {
+                                "Node.Recognition.Succeeded": "已退出单人队伍"
+                            }
                         }
                     }
                 }

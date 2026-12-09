@@ -1,0 +1,420 @@
+{
+    "BossPrepareAltAccounts": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear", "TempAccountActiveTab" ],
+                "box_index": 1
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BossPrepareAltAccounts"
+            }
+        },
+        "attach": {
+            "count": 0,
+            "role_1": "",
+            "uin_1": "",
+            "region_1": "public",
+            "server_1": "1000",
+            "role_2": "",
+            "uin_2": "",
+            "region_2": "public",
+            "server_2": "1000"
+        },
+        "next": [ "BossGotoWindow" ]
+    },
+    "BossOpenAltAccount": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "anchor": {
+            "ServerSelected": "LoginPopupAppears",
+            "LoginComplete": "BossAltAccountReady"
+        },
+        "next": [ "TempAccountOpenMulti" ]
+    },
+    // 小号地图就绪后先留出稳定时间，再切回主号。
+    "BossAltAccountReady": {
+        "pre_delay": 0,
+        "post_delay": 1000,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear", "TempAccountActiveTab" ],
+                "box_index": 1
+            }
+        }
+    },
+
+    "BossInviteFriend": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [ "BossFocusFriendSearch", "BossClearFriendSearch", "BossHoverFriendsIcon" ]
+    },
+    "BossFriendsIcon": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [ 1205, 51, 26, 26 ],
+                "template": [ "routine/powerful_boss/FriendEntry.png", "routine/powerful_boss/FriendEntryHover.png" ]
+            }
+        }
+    },
+    "BossHoverFriendsIcon": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "MatchWithout",
+                "custom_recognition_param": {
+                    "match": "BossFriendsIcon",
+                    "without": "BossFriendPanel"
+                }
+            }
+        },
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target": [ 1214, 59, 8, 8 ]
+            }
+        },
+        "next": [ "BossOpenFriends" ]
+    },
+    "BossOpenFriends": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [ 1205, 51, 26, 26 ],
+                "template": "routine/powerful_boss/FriendEntryHover.png"
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1214, 59, 8, 8 ]
+            }
+        },
+        "next": [ "BossFocusFriendSearch", "BossClearFriendSearch" ]
+    },
+    "BossFriendPanel": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [ 1223, 205, 52, 27 ],
+                "template": "routine/powerful_boss/FriendPanel.png"
+            }
+        }
+    },
+    "BossFriendSearchClear": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [ 1309, 248, 20, 20 ],
+                "template": "routine/powerful_boss/FriendSearchClear.png"
+            }
+        }
+    },
+    // 清空旧筛选会聚焦输入框，移开鼠标后可直接输入。
+    "BossClearFriendSearch": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "BossFriendPanel", "BossFriendSearchClear" ],
+                "box_index": 1
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1314, 254, 8, 8 ]
+            }
+        },
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
+        "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "BossFriendSearchCleared" ]
+    },
+    "BossFriendSearchCleared": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BossFriendPanel",
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [ 1309, 248, 20, 20 ],
+                                "template": "routine/powerful_boss/FriendSearch.png"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "next": [ "BossTypeFriendName" ]
+    },
+    "BossFocusFriendSearch": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BossFriendPanel",
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 1190, 248, 112, 20 ],
+                                "expected": "输入好友.*搜索"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1213, 252, 38, 10 ]
+            }
+        },
+        "next": [ "BossTypeFriendName" ]
+    },
+    "BossTypeFriendName": {
+        "action": {
+            "type": "InputText",
+            "param": {
+                "input_text": ""
+            }
+        },
+        "next": [ "BossFirstFriendHover" ]
+    },
+    "BossFirstFriendHover": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BossFriendPanel",
+                    "BossFriendSearchClear",
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [ 1192, 268, 7, 32 ],
+                                "method": 40,
+                                "lower": [ 103, 140, 75 ],
+                                "upper": [ 119, 255, 200 ],
+                                "count": 27
+                            }
+                        }
+                    }
+                ],
+                "box_index": 2
+            }
+        },
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target": [ 1260, 281 ]
+            }
+        },
+        "next": [ "BossFirstFriendClick" ]
+    },
+    "BossFirstFriendClick": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "BossFirstFriendHover" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1260, 281 ]
+            }
+        },
+        "next": [ "BossHoverInviteMenu" ]
+    },
+    // 范围限在首条好友的菜单区域，避开面板底部固定的「黑名单」标签。
+    "BossFriendMenuVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 1220, 290, 109, 130 ],
+                "expected": [ "^删除好友$", "^黑名单$" ]
+            }
+        }
+    },
+    // 用菜单项限定上下文，兼容「邀请」两个小字的 OCR 波动。
+    "BossHoverInviteMenu": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BossFriendMenuVisible",
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 1220, 290, 109, 130 ],
+                                "expected": "^..组队$"
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "anchor": {
+            "BossInviteMenuItem": "BossHoverInviteMenu"
+        },
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target_offset": [ 12, 5, -24, -10 ]
+            }
+        },
+        "next": [ "BossClickInviteMenu" ]
+    },
+    "BossClickInviteMenu": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": "[Anchor]BossInviteMenuItem",
+                                "method": 40,
+                                "lower": [ 95, 125, 80 ],
+                                "upper": [ 115, 255, 200 ],
+                                "count": 50
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "DirectHit",
+                            "param": {
+                                "roi": "[Anchor]BossInviteMenuItem"
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PreciseClick"
+            }
+        },
+        "next": [ "BossFriendInviteSent" ]
+    },
+    "BossFriendInviteSent": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "MatchWithout",
+                "custom_recognition_param": {
+                    "match": "BossFriendPanel",
+                    "without": "BossFriendMenuVisible"
+                }
+            }
+        }
+    },
+
+    "BossWaitPartyInvite": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [ "BossAcceptPartyInvite" ]
+    },
+    "BossAcceptPartyInvite": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 550, 350, 245, 39 ],
+                                "expected": "你是否加入该队伍"
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 580, 395, 59, 26 ],
+                                "expected": "^是$"
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "action": "Click",
+        "next": [ "BossHoverJoinedParty" ]
+    },
+    "BossHoverJoinedParty": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear" ]
+            }
+        },
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target": [ 1193, 60, 10, 10 ]
+            }
+        },
+        "next": [ "BossAltJoined" ]
+    },
+    "BossAltJoined": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "CommonPartyLeaveButton", "CommonPartyIconHighlighted" ]
+            }
+        }
+    },
+    "BossCloseAltAccounts": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BossCloseAltAccounts"
+            }
+        },
+        "attach": {
+            "tabs": []
+        }
+    },
+    "BossCloseAltTab": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [ "BossAltTabStillOpen" ]
+    },
+    "BossAltTabStillOpen": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 0, 0, 0, 0 ],
+                "expected": "账号多开"
+            }
+        },
+        "next": [ "TempAccountCloseTab" ]
+    }
+}
