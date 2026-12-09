@@ -185,6 +185,8 @@
         "next": [ "TreasureRoomClickMentor" ]
     },
     "TreasureRoomClickMentor": {
+        "max_hit": 3,
+        "timeout": 3000,
         "recognition": {
             "type": "OCR",
             "param": {
@@ -200,7 +202,8 @@
             }
         },
         "post_delay": 0,
-        "next": [ "TreasureRoomHoverOption" ]
+        "next": [ "TreasureRoomHoverOption" ],
+        "on_error": [ "TreasureRoomHoverOption", "TreasureRoomClickMentor" ]
     },
     "TreasureRoomHoverOption": {
         "recognition": {

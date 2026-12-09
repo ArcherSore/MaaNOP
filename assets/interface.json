@@ -322,7 +322,8 @@
             "option": [ "TempAccountUin", "TempAccountRegionType", "TempAccountServer", "TaskMerchantRecipient", "TaskMerchantSurvival", "TaskMerchantRanked", "TaskMerchantWanted", "TaskMerchantEscort", "TaskMerchantArenaParticipation", "TaskMerchantQuizParticipation" ],
             "pipeline_override": {
                 "GetNextServer": {
-                    "next": [ "WebLoginReady" ]
+                    "timeout": 60000,
+                    "next": [ "ReChooseServer" ]
                 }
             }
         },

@@ -1,25 +1,26 @@
 {
     // 登录小号组件。调用方节点设置锚点 ServerSelected=LoginPopupAppears、LoginComplete=登录后的去向，next 指向 TempAccountOpenMulti（例：TaskMerchantStart），
-    // 并用 pipeline_override 把 GetNextServer 的 next 接到 WebLoginReady（新标签页的登录入口页与 WebLoginReady 画面相同，无需刷新）。
+    // 调用方用 pipeline_override 把 GetNextServer 接到 ReChooseServer，新标签会自行加载选服入口，无需刷新。
 
-    // 按钮随已开标签数右移，所以整行匹配。用模板不用 OCR：OCR 会把标签和按钮合成一个框。
-    // 模板只取按钮内部，避开平行四边形的边角。
+    // 按钮会随标签数右移，识别范围横向延伸到窗口右缘。
     "TempAccountOpenMulti": {
         "pre_delay": 0,
         "post_delay": 0,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
-                "template": "login/TempAccountMultiOpen.png",
-                "roi": [ 0, 0, 1100, 32 ],
-                "threshold": 0.8
+                "roi": [ 72, 3, 0, 22 ],
+                "expected": "账号多开"
             }
         },
-        // 按钮是平行四边形，边角在按钮外，点击框缩到模板内部。
-        "anchor": { "TempAccountTabButton": "TempAccountOpenMulti" },
+        "anchor": {
+            "TempAccountTabButton": "TempAccountOpenMulti"
+        },
         "action": {
             "type": "Click",
-            "param": { "target": true, "target_offset": [ 4, 1, -8, -2 ] }
+            "param": {
+                "target_offset": [ 12, 5, -24, -10 ]
+            }
         },
         "next": [ "TempAccountDialog" ]
     },
@@ -28,107 +29,69 @@
         "pre_delay": 0,
         "post_delay": 0,
         "timeout": 60000,
-        "attach": { "uin": "" },
+        "attach": {
+            "uin": ""
+        },
         "action": {
             "type": "Custom",
-            "param": { "custom_action": "TempAccountSelect" }
+            "param": {
+                "custom_action": "TempAccountSelect"
+            }
         },
         "next": [ "TempAccountTabOpened" ]
     },
-    // 先确认新标签已出现（按钮右移，原位置的按钮消失）再等选服页，
-    // 否则旧标签的画面可能先命中 ReChooseServer。
+    // 必须在右侧重新读到按钮，避免 OCR 漏读时误把旧标签上的选服页当成新标签。
     "TempAccountTabOpened": {
         "pre_delay": 0,
         "post_delay": 0,
-        "timeout": 60000,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
-                "template": "login/TempAccountMultiOpen.png",
                 "roi": "[Anchor]TempAccountTabButton",
-                "roi_offset": [ -4, -3, 8, 6 ],
-                "threshold": 0.8
+                "roi_offset": [ 80, -2, 32, 5 ],
+                "expected": "账号多开"
             }
         },
-        "inverse": true,
-        "next": [ "TempAccountPageReady" ]
-    },
-    "TempAccountPageReady": {
-        "pre_delay": 0,
-        "post_delay": 0,
-        "recognition": {
-            "type": "And",
-            "param": { "all_of": [ "ReChooseServer" ] }
+        "anchor": {
+            "TempAccountOpenedButton": "TempAccountTabOpened"
         },
         "next": [ "SetServerRegion" ]
     },
 
-    // 关闭小号：关最右的标签（刚开的小号），只在业务正常结束后进入。× 在按钮模板左侧。
-    // 关闭后按钮左移一个标签宽度，所以「按钮离开原位置」即成功。重试必须在原位置匹配：
-    // 点击已生效但画面未刷新时，整行匹配会点到下一个标签（主号）的 ×。
+    // 新标签的关闭符号位于开小号后记录的按钮框左侧。
     "TempAccountCloseTab": {
         "pre_delay": 0,
         "post_delay": 0,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
-                "template": "login/TempAccountMultiOpen.png",
-                "roi": [ 0, 0, 1100, 32 ],
-                "threshold": 0.8
+                "roi": "[Anchor]TempAccountOpenedButton",
+                "roi_offset": [ -26, 3, -36, 0 ],
+                "only_rec": true,
+                "expected": "^\\s*×\\s*$"
             }
         },
-        "anchor": { "TempAccountTabButton": "TempAccountCloseTab" },
         "action": {
-            "type": "Click",
-            "param": { "target": true, "target_offset": [ -22, 6, -47, -7 ] }
+            "type": "Custom",
+            "param": {
+                "custom_action": "PreciseClick"
+            }
         },
-        "post_wait_freezes": {
-            "time": 300,
-            "target": [ 0, 0, 1100, 32 ],
-            "rate_limit": 100,
-            "timeout": 3000
-        },
-        "next": [ "TempAccountTabClosed", "TempAccountCloseTabRetry" ]
+        "next": [ "TempAccountTabClosed" ]
     },
     "TempAccountTabClosed": {
         "pre_delay": 0,
         "post_delay": 0,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
-                "template": "login/TempAccountMultiOpen.png",
                 "roi": "[Anchor]TempAccountTabButton",
-                "roi_offset": [ -4, -3, 8, 6 ],
-                "threshold": 0.8
+                "expected": "账号多开"
             }
-        },
-        "inverse": true
-    },
-    "TempAccountCloseTabRetry": {
-        "max_hit": 3,
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "template": "login/TempAccountMultiOpen.png",
-                "roi": "[Anchor]TempAccountTabButton",
-                "roi_offset": [ -4, -3, 8, 6 ],
-                "threshold": 0.8
-            }
-        },
-        "action": {
-            "type": "Click",
-            "param": { "target": true, "target_offset": [ -22, 6, -47, -7 ] }
-        },
-        "post_wait_freezes": {
-            "time": 300,
-            "target": [ 0, 0, 1100, 32 ],
-            "rate_limit": 100,
-            "timeout": 3000
-        },
-        "next": [ "TempAccountTabClosed", "TempAccountCloseTabRetry" ]
+        }
     },
 
-    // 以下节点只在对话框窗口的控制器上运行，坐标为该窗口 720×978 截图坐标。
+    // 以下节点只在对话框窗口的控制器上运行，按 720 像素宽的截图识别。
     // 悬停后头像下方的昵称换成 QQ 号；槽 ROI 是号码位置，点击点用 target_offset 移到头像中心。
     "TempDialogStart": {
         "pre_delay": 0,
@@ -145,61 +108,63 @@
                 "expected": "点击头像登录"
             }
         },
-        "next": [ "TempDialogProbe1" ]
+        "next": [ "TempDialogScanAccounts" ]
     },
-    "TempDialogProbe1": {
+    "TempDialogScanAccounts": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "TempDialogScanAccounts"
+            }
+        }
+    },
+    // 头像右下角的 QQ 徽标随头像移动，名单居中时也能定位。
+    "TempDialogAvatarBadge": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [ 30, 435, 652, 100 ],
+                "method": 40,
+                "lower": [ 97, 120, 180 ],
+                "upper": [ 114, 255, 255 ],
+                "count": 550,
+                "connected": true
+            }
+        }
+    },
+    "TempDialogProbe": {
+        "pre_delay": 0,
+        "post_delay": 0,
         "recognition": {
             "type": "DirectHit",
-            "param": { "roi": [ 92, 528, 170, 42 ] }
+            "param": {
+                "roi": [ 0, 0, 0, 0 ]
+            }
         },
         "anchor": {
-            "TempDialogSlot": "TempDialogProbe1",
-            "TempDialogAfter": "TempDialogProbe2"
+            "TempDialogSlot": "TempDialogProbe"
         },
-        // 先移到空白处，让悬停重新进入头像。
+        // 先移出头像，确保重新触发悬停显示号码。
         "action": {
             "type": "TouchMove",
-            "param": { "target": [ 30, 700, 4, 4 ] }
-        },
-        "next": [ "TempDialogHover" ]
-    },
-    "TempDialogProbe2": {
-        "recognition": {
-            "type": "DirectHit",
-            "param": { "roi": [ 274, 528, 170, 42 ] }
-        },
-        "anchor": {
-            "TempDialogSlot": "TempDialogProbe2",
-            "TempDialogAfter": "TempDialogProbe3"
-        },
-        "action": {
-            "type": "TouchMove",
-            "param": { "target": [ 30, 700, 4, 4 ] }
-        },
-        "next": [ "TempDialogHover" ]
-    },
-    "TempDialogProbe3": {
-        "recognition": {
-            "type": "DirectHit",
-            "param": { "roi": [ 456, 528, 170, 42 ] }
-        },
-        "anchor": {
-            "TempDialogSlot": "TempDialogProbe3",
-            "TempDialogAfter": "TempDialogAfterSlots"
-        },
-        "action": {
-            "type": "TouchMove",
-            "param": { "target": [ 30, 700, 4, 4 ] }
+            "param": {
+                "target": [ 30, 700, 4, 4 ]
+            }
         },
         "next": [ "TempDialogHover" ]
     },
     "TempDialogHover": {
-        "action": {
-            "type": "TouchMove",
+        "recognition": {
+            "type": "DirectHit",
             "param": {
-                "target": "[Anchor]TempDialogSlot",
-                "target_offset": [ 75, -100, -150, -22 ]
+                "roi": "[Anchor]TempDialogSlot",
+                "roi_offset": [ 75, -102, -150, -28 ]
             }
+        },
+        "action": {
+            "type": "TouchMove"
         },
         "post_wait_freezes": {
             "time": 200,
@@ -209,7 +174,7 @@
         },
         "next": [ "TempDialogReadNumber" ]
     },
-    // 槽可能为空：OCR 结果在 Or.sub_results 里，DirectHit 保证空槽也能进入下一槽。
+    // 读不到号码也要把本次识别结果交回选号循环。
     "TempDialogReadNumber": {
         "pre_delay": 0,
         "post_delay": 0,
@@ -229,9 +194,9 @@
                 ]
             }
         },
-        "next": [ "TempDialogAccountMatch", "[Anchor]TempDialogAfter" ]
+        "next": [ "TempDialogAccountMatch", "TempDialogNoMatch" ]
     },
-    // uin 由 agent 启动子任务时覆盖；点击后窗口消失，到此结束。
+    // uin 由选号进程覆盖；点击和悬停共用头像内部区域。
     "TempDialogAccountMatch": {
         "recognition": {
             "type": "Custom",
@@ -247,10 +212,13 @@
         "action": {
             "type": "Click",
             "param": {
-                "target": "[Anchor]TempDialogSlot",
-                "target_offset": [ 75, -100, -150, -22 ]
+                "target": "TempDialogHover"
             }
         }
+    },
+    "TempDialogNoMatch": {
+        "pre_delay": 0,
+        "post_delay": 0
     },
     "TempDialogAfterSlots": {
         "pre_delay": 0,
@@ -259,7 +227,6 @@
     },
     // 点一次箭头只滚一格，之后只读最右一槽；箭头在列表尽头消失。
     "TempDialogClickNext": {
-        "max_hit": 50,
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -274,12 +241,17 @@
             "target": [ 60, 380, 600, 200 ],
             "rate_limit": 100,
             "timeout": 3000
-        },
-        "next": [ "TempDialogProbe3" ]
+        }
     },
-    // 无动作的终点；agent 以路径上有它判断「该号不在列表里」。
+    // 必须仍看到有效的头像列表，才能把右箭头消失视为到达末尾。
     "TempDialogNotListed": {
         "pre_delay": 0,
-        "post_delay": 0
+        "post_delay": 0,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "TempDialogReady", "TempDialogAvatarBadge" ]
+            }
+        }
     }
 }
