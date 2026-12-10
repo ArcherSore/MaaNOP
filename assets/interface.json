@@ -281,8 +281,8 @@
             "label": "组队副本",
             "group": [ "Weekly" ],
             "entry": "TeamDungeon",
-            "description": "**单人**挑战所选副本，直到本日奖励次数用完",
-            "option": [ "TeamDungeonTeam", "TeamDungeonName", "TeamDungeonDifficulty" ]
+            "description": "支持单人、双人和三人，挑战所选副本，直到主号的本日奖励次数用完。\n\n双人或三人模式请填写各小号的完整游戏角色名，提前将各小号添加到主号的好友列表，并确认小号 QQ 出现在账号多开窗口的头像列表中。任务会邀请搜索结果中的第一位好友。",
+            "option": [ "TeamDungeonTeam", "TeamDungeonName", "TeamDungeonDifficulty", "PartyMode" ]
         },
         {
             "name": "PowerfulBoss",

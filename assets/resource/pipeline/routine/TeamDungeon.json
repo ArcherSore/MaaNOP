@@ -1,9 +1,56 @@
-// 单人组队副本；副本与难度由 interface.json 覆盖 TeamDungeonCard / TeamDungeonDiffTarget 模板。
+// 组队副本；副本与难度由 interface.json 覆盖 TeamDungeonCard / TeamDungeonDiffTarget 模板。
 // 卡片标题框（44x66）是难度栏、箭头和卡片点击区域的共同偏移基准。
 {
+    // 组队代价大，先打开副本窗口确认活动开放且仍有本日次数，关闭窗口后再选队、组队。
+    // TeamDungeonCountLeft 只在检查阶段指向关窗节点；TeamDungeonFinish 在组队后改为退队。
     "TeamDungeon": {
         "pre_delay": 0,
         "post_delay": 0,
+        "anchor": {
+            "TeamDungeonCountLeft": "TeamDungeonCheckClose",
+            "TeamDungeonFinish": "TeamDungeonDone",
+            "PartyDisbandedNext": "TeamDungeonDone"
+        },
+        "next": [ "TeamDungeonOpenDaily" ]
+    },
+    "TeamDungeonDone": {
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    // 与 TeamDungeonAllDone 同帧判断，次数为 0 时由后者先命中。
+    "TeamDungeonCheckClose": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "MatchWithout",
+                "custom_recognition_param": {
+                    "match": "TeamDungeonWindowFront",
+                    "without": "TeamDungeonDailyNone"
+                }
+            }
+        },
+        "focus": {
+            "Node.Recognition.Succeeded": "开始「组队副本」ing"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 985, 193, 10, 10 ]
+            }
+        },
+        "timeout": 5000,
+        "next": [ "TeamDungeonCheckClosed" ]
+    },
+    "TeamDungeonCheckClosed": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "TeamDungeonWindowAny" ]
+            }
+        },
+        "inverse": true,
         "next": [ "TeamDungeonSetTeam" ]
     },
     "TeamDungeonSetTeam": {
@@ -14,7 +61,13 @@
                 "custom_action_param": 1
             }
         },
-        "next": [ "TeamDungeonOpenDaily" ]
+        // 组队须在地图主界面完成，因此在打开日常前组队。
+        "anchor": {
+            "TeamDungeonCountLeft": "",
+            "TeamDungeonFinish": "PartyDisband",
+            "PartyFormedNext": "TeamDungeonOpenDaily"
+        },
+        "next": [ "PartyForm" ]
     },
 
     "TeamDungeonOpenDaily": {
@@ -66,9 +119,6 @@
                 "target": [ 834, 473, 40, 13 ]
             }
         },
-        "focus": {
-            "Node.Recognition.Succeeded": "开始「组队副本」ing"
-        },
         "timeout": 5000,
         "next": [ "TeamDungeonWindow" ]
     },
@@ -99,7 +149,8 @@
                 "all_of": [ "DailyLimitedTab" ]
             }
         },
-        "inverse": true
+        "inverse": true,
+        "next": [ "[Anchor]TeamDungeonFinish" ]
     },
     // 用 10001 排除遮罩下的窗口，避免对弹窗下方操作。
     "TeamDungeonWindowFront": {
@@ -164,6 +215,7 @@
         "timeout": 10000,
         "next": [
             "TeamDungeonAllDone",
+            "[Anchor]TeamDungeonCountLeft",
             "TeamDungeonCardFound",
             "TeamDungeonListEnd",
             "TeamDungeonJumpBottom",
@@ -199,7 +251,8 @@
         "inverse": true,
         "focus": {
             "Node.Recognition.Succeeded": "「组队副本」今日奖励次数已用完"
-        }
+        },
+        "next": [ "[Anchor]TeamDungeonFinish" ]
     },
     // 重开默认推荐页；仅在窗口在前台且全部页未选中时补点。
     "TeamDungeonShowAll": {
@@ -366,8 +419,9 @@
                 "target_offset": [ 80, 30, 76, -16 ]
             }
         },
-        "timeout": 10000,
-        "next": [ "TeamDungeonSoloConfirm" ]
+        // 满三人时不弹「确认进入」，直接进入开战画面。
+        "timeout": 30000,
+        "next": [ "TeamDungeonEnterConfirm", "TeamDungeonBattleStart" ]
     },
     "TeamDungeonLower": {
         "pre_delay": 0,
@@ -431,11 +485,12 @@
         "inverse": true,
         "focus": {
             "Node.Recognition.Succeeded": "所选难度未解锁或该副本不支持！已跳过..."
-        }
+        },
+        "next": [ "[Anchor]TeamDungeonFinish" ]
     },
 
-    // 确认按钮两端尖角不可点。
-    "TeamDungeonSoloConfirm": {
+    // 单人或双人时弹出，提示队伍未满。确认按钮两端尖角不可点。
+    "TeamDungeonEnterConfirm": {
         "rate_limit": 200,
         "recognition": {
             "type": "OCR",
