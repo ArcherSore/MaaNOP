@@ -81,12 +81,12 @@
         "anchor": {
             "WanderingMerchantSlot": "WanderingMerchantInspectSlot",
             "CommonMerchantAfterBuy": "CommonMerchantWaitBuyDialog",
-            "CommonMerchantConfirmNext": "WanderingMerchantSlotSoldOut",
+            "CommonMerchantConfirmNext": "WanderingMerchantPurchaseSucceeded",
             "SecondaryPasswordAcceptedNext": "WanderingMerchantRetryBuy",
             "SecondaryPasswordDismissedNext": "CommonMerchantHoverClose"
         },
         "post_delay": 0,
-        "next": [ "WanderingMerchantSlotSoldOut", "WanderingMerchantHoverBuy", "WanderingMerchantOtherItem" ]
+        "next": [ "WanderingMerchantSlotSoldOut", "WanderingMerchantPrepareBuy", "WanderingMerchantOtherItem" ]
     },
     "WanderingMerchantSlotSoldOut": {
         "recognition": {
@@ -95,6 +95,15 @@
                 "roi": "[Anchor]WanderingMerchantSlot",
                 "roi_offset": [ 0, 19, 159, 85 ],
                 "template": "common/popup/MerchantSoldOut.png"
+            }
+        },
+        "post_delay": 0
+    },
+    "WanderingMerchantPurchaseSucceeded": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "WanderingMerchantSlotSoldOut" ]
             }
         },
         "post_delay": 0
@@ -157,11 +166,30 @@
         },
         "post_delay": 0
     },
-    "WanderingMerchantHoverBuy": {
+    "WanderingMerchantPrepareBuy": {
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [ "WanderingMerchantBuyPresent", "WanderingMerchantPotionName" ]
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "BlackMarketSetPurchaseMessage",
+                "custom_action_param": {
+                    "success_node": "WanderingMerchantPurchaseSucceeded"
+                }
+            }
+        },
+        "post_delay": 0,
+        "next": [ "WanderingMerchantHoverBuy" ]
+    },
+    "WanderingMerchantHoverBuy": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "WanderingMerchantBuyPresent" ]
             }
         },
         "action": {
@@ -205,6 +233,6 @@
             "CommonMerchantAfterBuy": "CommonMerchantPurchaseDialog"
         },
         "post_delay": 0,
-        "next": [ "WanderingMerchantHoverBuy" ]
+        "next": [ "WanderingMerchantPrepareBuy" ]
     }
 }

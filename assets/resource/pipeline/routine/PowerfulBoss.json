@@ -4,7 +4,8 @@
         "pre_delay": 0,
         "post_delay": 0,
         "anchor": {
-            "BossAfterWindowClosed": "BossDone"
+            "BossAfterWindowClosed": "PartyDisband",
+            "PartyDisbandedNext": "BossDone"
         },
         "next": [ "BossOpenCheckWindow" ]
     },
@@ -61,7 +62,11 @@
                 "custom_action_param": 1
             }
         },
-        "next": [ "BossGotoWindow" ]
+        // 组队人数由 PartyMode 选项决定，单人时 PartyForm 直接返回。
+        "anchor": {
+            "PartyFormedNext": "BossGotoWindow"
+        },
+        "next": [ "PartyForm" ]
     },
     "BossGotoWindow": {
         "recognition": {

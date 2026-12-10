@@ -3,12 +3,12 @@ import sys
 from maa.agent.agent_server import AgentServer
 from maa.tasker import Tasker
 
-from common import action_common, action_entry, reco_common, reco_secondary_password
+from common import action_common, action_entry, action_party, reco_common, reco_secondary_password
 from login import action_login, reco_login, temp_account
 from alt_accounts.shopping_festival import action_shopping, reco_shopping
 from alt_accounts.task_merchant import core, navigation
 from routine.general_store import action_general_store
-from routine import action_black_market, action_powerful_boss, action_survival, action_training, action_treasure_room, action_wandering_merchant, reco_auto_management, reco_escort, reco_ranked, reco_summon, reco_training
+from routine import action_black_market, action_survival, action_training, action_treasure_room, action_wandering_merchant, reco_auto_management, reco_escort, reco_ranked, reco_summon, reco_training
 from events import action_mid_autumn, action_ninjutsu_training
 from events.weekend import action_puzzle
 

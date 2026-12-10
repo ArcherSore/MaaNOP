@@ -25,7 +25,11 @@ class WanderingMerchantPurchaseSlots(CustomAction):
             # 点券不足或二级密码未通过时，公共购买流程已经关闭商店。
             if last.name == "LoginMapVisible":
                 return True
-            if last.name not in ("WanderingMerchantSlotSoldOut", "WanderingMerchantOtherItem"):
+            if last.name not in (
+                "WanderingMerchantPurchaseSucceeded",
+                "WanderingMerchantSlotSoldOut",
+                "WanderingMerchantOtherItem",
+            ):
                 return False
 
         close = context.run_task("CommonMerchantHoverClose")

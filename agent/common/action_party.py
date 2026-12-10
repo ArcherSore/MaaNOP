@@ -39,19 +39,33 @@ def switch_game_tab(context: Context, tab_x: int) -> bool:
     return last.name == "TempAccountActiveTab" and last.completed
 
 
-@AgentServer.custom_action("BossPrepareAltAccounts")
-class BossPrepareAltAccounts(CustomAction):
+@AgentServer.custom_action("PartyAddMembers")
+class PartyAddMembers(CustomAction):
+    """主号已建队时，多开小号、选队并邀请入队；count 为 0 时只保留单人队伍。"""
+
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         config = context.get_node_data(argv.node_name)["attach"]
         account_count = config["count"]
+        if account_count == 0:
+            return context.override_pipeline({
+                "PartyCloseAlts": {
+                    "attach": {
+                        "tabs": [],
+                    },
+                },
+            })
         if account_count not in (1, 2):
             return False
 
-        main_x = argv.box[0] + argv.box[2] // 2
+        active = context.run_recognition("TempAccountActiveTab", context.tasker.controller.cached_image)
+        if context.tasker.stopping or not active or not active.hit:
+            return False
+        main_x = active.box[0] + active.box[2] // 2
+
         tabs = []
         for index in range(1, account_count + 1):
             login = context.clone()
-            logged_in = login.run_task("BossOpenAltAccount", {
+            logged_in = login.run_task("PartyOpenAltAccount", {
                 "TempAccountDialog": {
                     "attach": {
                         "uin": config[f"uin_{index}"],
@@ -81,7 +95,7 @@ class BossPrepareAltAccounts(CustomAction):
             if context.tasker.stopping or not logged_in or not logged_in.nodes:
                 return False
             ready = logged_in.nodes[-1]
-            if ready.name != "BossAltAccountReady" or not ready.completed or not ready.recognition:
+            if ready.name != "PartyAltAccountReady" or not ready.completed or not ready.recognition:
                 return False
 
             buttons = {
@@ -98,34 +112,44 @@ class BossPrepareAltAccounts(CustomAction):
             if not before[0] < alt_x < after[0]:
                 return False
 
-            selected = login.run_task("BossSetTeam", {
-                "BossSetTeam": {
-                    "action": {
-                        "param": {
-                            "custom_action_param": config[f"team_{index}"],
-                        },
-                    },
-                    "next": [],
-                },
-            })
-            if context.tasker.stopping or not selected or not selected.nodes:
-                return False
-            if selected.nodes[-1].name != "BossSetTeam" or not selected.nodes[-1].completed:
-                return False
-
+            # 先记录标签，后续步骤失败时解散流程仍能关闭它。
             tabs.append({
                 "x": alt_x,
                 "before": before,
                 "after": after,
             })
+            if not context.override_pipeline({
+                "PartyCloseAlts": {
+                    "attach": {
+                        "tabs": tabs,
+                    },
+                },
+            }):
+                return False
+
+            team = config[f"team_{index}"]
+            if team:
+                selected = login.run_task("PartyAltSetTeam", {
+                    "PartyAltSetTeam": {
+                        "action": {
+                            "param": {
+                                "custom_action_param": team,
+                            },
+                        },
+                    },
+                })
+                if context.tasker.stopping or not selected or not selected.nodes:
+                    return False
+                if selected.nodes[-1].name != "PartyAltSetTeam" or not selected.nodes[-1].completed:
+                    return False
 
             if not switch_game_tab(context, main_x):
                 return False
 
         # 好友列表打开后不会刷新在线状态，等所有小号登录后再打开。
         for index in range(1, account_count + 1):
-            invite = context.run_task("BossInviteFriend", {
-                "BossTypeFriendName": {
+            invite = context.run_task("PartyInviteFriend", {
+                "PartyTypeFriendName": {
                     "action": {
                         "param": {
                             "input_text": config[f"role_{index}"],
@@ -135,40 +159,35 @@ class BossPrepareAltAccounts(CustomAction):
             })
             if context.tasker.stopping or not invite or not invite.nodes:
                 return False
-            if invite.nodes[-1].name != "BossFriendInviteSent" or not invite.nodes[-1].completed:
+            if invite.nodes[-1].name != "PartyFriendInviteSent" or not invite.nodes[-1].completed:
                 return False
 
         for tab in tabs:
             if not switch_game_tab(context, tab["x"]):
                 return False
-            joined = context.run_task("BossWaitPartyInvite")
+            joined = context.run_task("PartyWaitInvite")
             if context.tasker.stopping or not joined or not joined.nodes:
                 return False
-            if joined.nodes[-1].name != "BossAltJoined" or not joined.nodes[-1].completed:
+            if joined.nodes[-1].name != "PartyAltJoined" or not joined.nodes[-1].completed:
                 return False
 
-        if not switch_game_tab(context, main_x):
-            return False
-
-        # 挑战在同一任务中运行，按这次多开记录倒序关闭。
-        return context.override_pipeline({
-            "BossCloseAltAccounts": {
-                "attach": {
-                    "tabs": tabs,
-                },
-            },
-        })
+        return switch_game_tab(context, main_x)
 
 
-@AgentServer.custom_action("BossCloseAltAccounts")
-class BossCloseAltAccounts(CustomAction):
+@AgentServer.custom_action("PartyCloseAlts")
+class PartyCloseAlts(CustomAction):
+    """按本次组队记录的标签倒序关闭小号；没有小号时直接成功。"""
+
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         tabs = context.get_node_data(argv.node_name)["attach"]["tabs"]
-        if not tabs:
-            return False
         for tab in reversed(tabs):
-            closed = context.run_task("BossCloseAltTab", {
-                "BossAltTabStillOpen": {
+            x, y, w, h = tab["after"]
+            # 与 TempAccountCloseTab 的识别框取同一个中心点。
+            close_x = x - 26 + (w - 36) // 2
+            close_y = y + 3 + h // 2
+            target = [close_x, close_y, 1, 1]
+            closed = context.run_task("PartyCloseAltTab", {
+                "PartyAltTabStillOpen": {
                     "recognition": {
                         "param": {
                             "roi": tab["after"],
@@ -179,6 +198,25 @@ class BossCloseAltAccounts(CustomAction):
                     "recognition": {
                         "param": {
                             "roi": tab["after"],
+                        },
+                    },
+                },
+                "PartyHoverAltClose": {
+                    "action": {
+                        "param": {
+                            "target": target,
+                        },
+                    },
+                },
+                "PartyClickAltClose": {
+                    "recognition": {
+                        "param": {
+                            "roi": [close_x - 4, close_y - 4, 9, 9],
+                        },
+                    },
+                    "action": {
+                        "param": {
+                            "target": target,
                         },
                     },
                 },

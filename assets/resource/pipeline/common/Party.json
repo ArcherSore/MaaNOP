@@ -1,4 +1,67 @@
 {
+    // 组队与退队的公共入口。调用方在跳转节点上设置返回 anchor，再把 next 指向入口：
+    //   组队：设置 PartyFormedNext（组队完成后执行的节点），跳到 PartyForm。须从未组队的地图主界面进入。
+    //   退队：设置 PartyDisbandedNext（退队并关闭小号后执行的节点），跳到 PartyDisband。退队后直接结束任务时指向 PartyEnd。
+    // 用到哪个入口就必须设置对应的 anchor，跳到未设置的 anchor 会使任务失败。
+    // 任务在 interface 的 option 中引用 PartyMode，即可让用户选择单人、双人或三人：
+    //   单人时两个入口直接跳到各自的 anchor，不建队也不退队；双人、三人的小号参数写入 PartyAddMembers.attach。
+    // 未引用 PartyMode 的任务调用 PartyForm 时只建单人队伍。
+    "PartyForm": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [ "CommonPartyCreate" ]
+    },
+    // 小号标签记录在 PartyCloseAlts.attach，同一任务内由 PartyDisband 倒序关闭。
+    "PartyAddMembers": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear" ]
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PartyAddMembers"
+            }
+        },
+        "attach": {
+            "count": 0,
+            "role_1": "",
+            "uin_1": "",
+            "region_1": "public",
+            "server_1": "1000",
+            "team_1": 1,
+            "role_2": "",
+            "uin_2": "",
+            "region_2": "public",
+            "server_2": "1000",
+            "team_2": 1
+        },
+        "next": [ "[Anchor]PartyFormedNext" ]
+    },
+    "PartyDisband": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [ "CommonPartyLeave" ]
+    },
+    "PartyCloseAlts": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PartyCloseAlts"
+            }
+        },
+        "attach": {
+            "tabs": [ ]
+        },
+        "next": [ "[Anchor]PartyDisbandedNext" ]
+    },
+    "PartyEnd": {
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+
     // 入口须未组队；创建、退队各点击一次，等待悬停高亮变化。
     "CommonPartyIconHighlighted": {
         "recognition": {
@@ -149,7 +212,8 @@
             "param": {
                 "all_of": [ "DailyMapClear" ]
             }
-        }
+        },
+        "next": [ "PartyAddMembers" ]
     },
 
     "CommonPartyLeaveButton": {
@@ -208,6 +272,422 @@
         "anchor": {
             "MouseMoveResetAnchor": "MouseMoveReset"
         },
-        "next": [ "[Anchor]MouseMoveResetAnchor" ]
+        "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "PartyCloseAlts" ]
+    },
+
+    // 小号标签内选队，编号由 PartyAddMembers 按成员覆盖。
+    "PartyAltSetTeam": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SelectTeam",
+                "custom_action_param": 1
+            }
+        }
+    },
+    "PartyOpenAltAccount": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "anchor": {
+            "ServerSelected": "LoginPopupAppears",
+            "LoginComplete": "PartyAltAccountReady"
+        },
+        "next": [ "TempAccountOpenMulti" ]
+    },
+    "PartyAltAccountReady": {
+        "pre_delay": 0,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear", "TempAccountActiveTab" ],
+                "box_index": 1
+            }
+        }
+    },
+
+    "PartyInviteFriend": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [ "PartyFocusFriendSearch", "PartyClearFriendSearch", "PartyHoverFriendsIcon" ]
+    },
+    "PartyFriendsIcon": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [ 1205, 51, 26, 26 ],
+                "template": [ "common/party/FriendEntry.png", "common/party/FriendEntryHover.png" ]
+            }
+        }
+    },
+    "PartyHoverFriendsIcon": {
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "MatchWithout",
+                "custom_recognition_param": {
+                    "match": "PartyFriendsIcon",
+                    "without": "PartyFriendPanel"
+                }
+            }
+        },
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target": [ 1214, 59, 8, 8 ]
+            }
+        },
+        "next": [ "PartyOpenFriends" ]
+    },
+    "PartyOpenFriends": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [ 1205, 51, 26, 26 ],
+                "template": "common/party/FriendEntryHover.png"
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1214, 59, 8, 8 ]
+            }
+        },
+        "next": [ "PartyFocusFriendSearch", "PartyClearFriendSearch" ]
+    },
+    "PartyFriendPanel": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [ 1223, 205, 52, 27 ],
+                "template": "common/party/FriendPanel.png"
+            }
+        }
+    },
+    "PartyFriendSearchClear": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [ 1309, 248, 20, 20 ],
+                "template": "common/party/FriendSearchClear.png"
+            }
+        }
+    },
+    // 清空旧筛选会聚焦输入框，移开鼠标后可直接输入。
+    "PartyClearFriendSearch": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "PartyFriendPanel", "PartyFriendSearchClear" ],
+                "box_index": 1
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1314, 254, 8, 8 ]
+            }
+        },
+        "anchor": {
+            "MouseMoveResetAnchor": "MouseMoveReset"
+        },
+        "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "PartyFriendSearchCleared" ]
+    },
+    "PartyFriendSearchCleared": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "PartyFriendPanel",
+                    {
+                        "recognition": {
+                            "type": "TemplateMatch",
+                            "param": {
+                                "roi": [ 1309, 248, 20, 20 ],
+                                "template": "common/party/FriendSearch.png"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "next": [ "PartyTypeFriendName" ]
+    },
+    "PartyFocusFriendSearch": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "PartyFriendPanel",
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 1190, 248, 112, 20 ],
+                                "expected": "输入好友.*搜索"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1213, 252, 38, 10 ]
+            }
+        },
+        "next": [ "PartyTypeFriendName" ]
+    },
+    "PartyTypeFriendName": {
+        "action": {
+            "type": "InputText",
+            "param": {
+                "input_text": ""
+            }
+        },
+        "next": [ "PartyFirstFriendHover" ]
+    },
+    "PartyFirstFriendHover": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "PartyFriendPanel",
+                    "PartyFriendSearchClear",
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [ 1192, 268, 7, 32 ],
+                                "method": 40,
+                                "lower": [ 103, 140, 75 ],
+                                "upper": [ 119, 255, 200 ],
+                                "count": 27
+                            }
+                        }
+                    }
+                ],
+                "box_index": 2
+            }
+        },
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target": [ 1260, 281 ]
+            }
+        },
+        "next": [ "PartyFirstFriendClick" ]
+    },
+    "PartyFirstFriendClick": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "PartyFirstFriendHover" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 1260, 281 ]
+            }
+        },
+        "next": [ "PartyHoverInviteMenu" ]
+    },
+    // 范围限在首条好友的菜单区域，避开面板底部固定的「黑名单」标签。
+    "PartyFriendMenuVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 1220, 290, 109, 130 ],
+                "expected": [ "^删除好友$", "^黑名单$" ]
+            }
+        }
+    },
+    // 用菜单项限定上下文，兼容「邀请」两个小字的 OCR 波动。
+    "PartyHoverInviteMenu": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "PartyFriendMenuVisible",
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 1220, 290, 109, 130 ],
+                                "expected": "^..组队$"
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "anchor": {
+            "PartyInviteMenuItem": "PartyHoverInviteMenu"
+        },
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target_offset": [ 12, 5, -24, -10 ]
+            }
+        },
+        "next": [ "PartyClickInviteMenu" ]
+    },
+    "PartyClickInviteMenu": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": "[Anchor]PartyInviteMenuItem",
+                                "method": 40,
+                                "lower": [ 95, 125, 80 ],
+                                "upper": [ 115, 255, 200 ],
+                                "count": 50
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "DirectHit",
+                            "param": {
+                                "roi": "[Anchor]PartyInviteMenuItem"
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PreciseClick"
+            }
+        },
+        "next": [ "PartyFriendInviteSent" ]
+    },
+    "PartyFriendInviteSent": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "MatchWithout",
+                "custom_recognition_param": {
+                    "match": "PartyFriendPanel",
+                    "without": "PartyFriendMenuVisible"
+                }
+            }
+        }
+    },
+
+    "PartyWaitInvite": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [ "PartyAcceptInvite" ]
+    },
+    "PartyAcceptInvite": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 550, 350, 245, 39 ],
+                                "expected": "你是否加入该队伍"
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [ 580, 395, 59, 26 ],
+                                "expected": "^是$"
+                            }
+                        }
+                    }
+                ],
+                "box_index": 1
+            }
+        },
+        "action": "Click",
+        "next": [ "PartyHoverJoined" ]
+    },
+    "PartyHoverJoined": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "DailyMapClear" ]
+            }
+        },
+        "action": {
+            "type": "TouchMove",
+            "param": {
+                "target": [ 1193, 60, 10, 10 ]
+            }
+        },
+        "next": [ "PartyAltJoined" ]
+    },
+    "PartyAltJoined": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "CommonPartyLeaveButton", "CommonPartyIconHighlighted" ]
+            }
+        }
+    },
+    "PartyCloseAltTab": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [ "PartyAltTabStillOpen" ]
+    },
+    "PartyAltTabStillOpen": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [ 0, 0, 0, 0 ],
+                "expected": "账号多开"
+            }
+        },
+        "next": [ "PartyHoverAltClose" ]
+    },
+    "PartyHoverAltClose": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "TempAccountCloseTab" ]
+            }
+        },
+        "action": "TouchMove",
+        "next": [ "PartyClickAltClose" ]
+    },
+    "PartyClickAltClose": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "method": 4,
+                "lower": [ 185, 55, 55 ],
+                "upper": [ 255, 168, 168 ],
+                "count": 25
+            }
+        },
+        "action": "Click",
+        "next": [ "TempAccountTabClosed" ]
     }
 }

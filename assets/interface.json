@@ -281,8 +281,8 @@
             "label": "组队副本",
             "group": [ "Weekly" ],
             "entry": "TeamDungeon",
-            "description": "**单人**挑战所选副本，直到本日奖励次数用完",
-            "option": [ "TeamDungeonTeam", "TeamDungeonName", "TeamDungeonDifficulty" ]
+            "description": "支持单人、双人和三人，挑战所选副本，直到主号的本日奖励次数用完。\n\n双人或三人模式请填写各小号的完整游戏角色名，提前将各小号添加到主号的好友列表，并确认小号 QQ 出现在账号多开窗口的头像列表中。任务会邀请搜索结果中的第一位好友。",
+            "option": [ "TeamDungeonTeam", "TeamDungeonName", "TeamDungeonDifficulty", "PartyMode" ]
         },
         {
             "name": "PowerfulBoss",
@@ -290,15 +290,7 @@
             "group": [ "Weekly" ],
             "entry": "PowerfulBoss",
             "description": "支持单人、双人和三人，反复挑战并领奖，直到主号的本周普通奖励次数用完。\n\n双人或三人模式请填写各小号的完整游戏角色名，提前将各小号添加到主号的好友列表，并确认小号 QQ 出现在账号多开窗口的头像列表中。任务会邀请搜索结果中的第一位好友。\n\n沿用游戏记住的难度，请提前选好能打过的难度；不会自动补充体力。",
-            "option": [ "BossTeam", "BossPartyMode" ],
-            "pipeline_override": {
-                "CommonPartyCreated": {
-                    "next": [ "BossPrepareAltAccounts" ]
-                },
-                "CommonPartyLeft": {
-                    "next": [ "[JumpBack][Anchor]MouseMoveResetAnchor", "BossCloseAltAccounts" ]
-                }
-            }
+            "option": [ "BossTeam", "PartyMode" ]
         },
         {
             "name": "NinjaQuiz",
@@ -1036,29 +1028,29 @@
                 }
             }
         },
-        "BossPartyMode": {
+        "PartyMode": {
             "type": "select",
             "label": "组队人数",
             "default_case": "Solo",
             "cases": [
                 {
                     "name": "Solo",
-                    "label": "单人"
+                    "label": "单人",
+                    "pipeline_override": {
+                        "PartyForm": {
+                            "next": [ "[Anchor]PartyFormedNext" ]
+                        },
+                        "PartyDisband": {
+                            "next": [ "[Anchor]PartyDisbandedNext" ]
+                        }
+                    }
                 },
                 {
                     "name": "Duo",
                     "label": "双人",
-                    "option": [ "BossAlt1Region", "BossAltDuoServer", "BossAltDuoQQ", "BossAltDuoRole", "BossAltDuoTeam" ],
+                    "option": [ "PartyAlt1Region", "PartyAltDuoServer", "PartyAltDuoQQ", "PartyAltDuoRole", "PartyAltDuoTeam" ],
                     "pipeline_override": {
-                        "BossSetTeam": {
-                            "next": [ "CommonPartyCreate" ]
-                        },
-                        "BossGotoWindow": {
-                            "anchor": {
-                                "BossAfterWindowClosed": "CommonPartyLeave"
-                            }
-                        },
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "count": 1
                             }
@@ -1068,17 +1060,9 @@
                 {
                     "name": "Trio",
                     "label": "三人",
-                    "option": [ "BossAltTrioRegion1", "BossAlt2Region", "BossAltTrioServer", "BossAltTrioQQ", "BossAltTrioRole", "BossAltTrioTeam" ],
+                    "option": [ "PartyAltTrioRegion1", "PartyAlt2Region", "PartyAltTrioServer", "PartyAltTrioQQ", "PartyAltTrioRole", "PartyAltTrioTeam" ],
                     "pipeline_override": {
-                        "BossSetTeam": {
-                            "next": [ "CommonPartyCreate" ]
-                        },
-                        "BossGotoWindow": {
-                            "anchor": {
-                                "BossAfterWindowClosed": "CommonPartyLeave"
-                            }
-                        },
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "count": 2
                             }
@@ -1087,7 +1071,7 @@
                 }
             ]
         },
-        "BossAlt1Region": {
+        "PartyAlt1Region": {
             "type": "select",
             "label": "大区",
             "default_case": "Public",
@@ -1096,7 +1080,7 @@
                     "name": "Public",
                     "label": "公测",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_1": "public"
                             }
@@ -1107,7 +1091,7 @@
                     "name": "NonWipe",
                     "label": "不删档",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_1": "non_wipe"
                             }
@@ -1118,7 +1102,7 @@
                     "name": "Alliance",
                     "label": "联盟",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_1": "alliance"
                             }
@@ -1127,7 +1111,7 @@
                 }
             ]
         },
-        "BossAltTrioRegion1": {
+        "PartyAltTrioRegion1": {
             "type": "select",
             "label": "大区 · 多开 1",
             "default_case": "Public",
@@ -1136,7 +1120,7 @@
                     "name": "Public",
                     "label": "公测",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_1": "public"
                             }
@@ -1147,7 +1131,7 @@
                     "name": "NonWipe",
                     "label": "不删档",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_1": "non_wipe"
                             }
@@ -1158,7 +1142,7 @@
                     "name": "Alliance",
                     "label": "联盟",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_1": "alliance"
                             }
@@ -1167,7 +1151,7 @@
                 }
             ]
         },
-        "BossAlt2Region": {
+        "PartyAlt2Region": {
             "type": "select",
             "label": "大区 · 多开 2",
             "default_case": "Public",
@@ -1176,7 +1160,7 @@
                     "name": "Public",
                     "label": "公测",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_2": "public"
                             }
@@ -1187,7 +1171,7 @@
                     "name": "NonWipe",
                     "label": "不删档",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_2": "non_wipe"
                             }
@@ -1198,7 +1182,7 @@
                     "name": "Alliance",
                     "label": "联盟",
                     "pipeline_override": {
-                        "BossPrepareAltAccounts": {
+                        "PartyAddMembers": {
                             "attach": {
                                 "region_2": "alliance"
                             }
@@ -1207,7 +1191,7 @@
                 }
             ]
         },
-        "BossAltDuoServer": {
+        "PartyAltDuoServer": {
             "type": "input",
             "label": "",
             "inputs": [
@@ -1221,14 +1205,14 @@
                 }
             ],
             "pipeline_override": {
-                "BossPrepareAltAccounts": {
+                "PartyAddMembers": {
                     "attach": {
                         "server_1": "{server_1}"
                     }
                 }
             }
         },
-        "BossAltTrioServer": {
+        "PartyAltTrioServer": {
             "type": "input",
             "label": "服务器编号",
             "inputs": [
@@ -1250,7 +1234,7 @@
                 }
             ],
             "pipeline_override": {
-                "BossPrepareAltAccounts": {
+                "PartyAddMembers": {
                     "attach": {
                         "server_1": "{server_1}",
                         "server_2": "{server_2}"
@@ -1258,7 +1242,7 @@
                 }
             }
         },
-        "BossAltDuoQQ": {
+        "PartyAltDuoQQ": {
             "type": "input",
             "label": "",
             "inputs": [
@@ -1272,14 +1256,14 @@
                 }
             ],
             "pipeline_override": {
-                "BossPrepareAltAccounts": {
+                "PartyAddMembers": {
                     "attach": {
                         "uin_1": "{uin_1}"
                     }
                 }
             }
         },
-        "BossAltTrioQQ": {
+        "PartyAltTrioQQ": {
             "type": "input",
             "label": "QQ 号",
             "inputs": [
@@ -1301,7 +1285,7 @@
                 }
             ],
             "pipeline_override": {
-                "BossPrepareAltAccounts": {
+                "PartyAddMembers": {
                     "attach": {
                         "uin_1": "{uin_1}",
                         "uin_2": "{uin_2}"
@@ -1309,7 +1293,7 @@
                 }
             }
         },
-        "BossAltDuoRole": {
+        "PartyAltDuoRole": {
             "type": "input",
             "label": "",
             "inputs": [
@@ -1323,14 +1307,14 @@
                 }
             ],
             "pipeline_override": {
-                "BossPrepareAltAccounts": {
+                "PartyAddMembers": {
                     "attach": {
                         "role_1": "{role_1}"
                     }
                 }
             }
         },
-        "BossAltTrioRole": {
+        "PartyAltTrioRole": {
             "type": "input",
             "label": "角色名",
             "inputs": [
@@ -1352,7 +1336,7 @@
                 }
             ],
             "pipeline_override": {
-                "BossPrepareAltAccounts": {
+                "PartyAddMembers": {
                     "attach": {
                         "role_1": "{role_1}",
                         "role_2": "{role_2}"
@@ -1360,7 +1344,7 @@
                 }
             }
         },
-        "BossAltDuoTeam": {
+        "PartyAltDuoTeam": {
             "type": "input",
             "label": "",
             "inputs": [
@@ -1375,14 +1359,14 @@
                 }
             ],
             "pipeline_override": {
-                "BossPrepareAltAccounts": {
+                "PartyAddMembers": {
                     "attach": {
                         "team_1": "{team_1}"
                     }
                 }
             }
         },
-        "BossAltTrioTeam": {
+        "PartyAltTrioTeam": {
             "type": "input",
             "label": "出战队伍",
             "inputs": [
@@ -1406,7 +1390,7 @@
                 }
             ],
             "pipeline_override": {
-                "BossPrepareAltAccounts": {
+                "PartyAddMembers": {
                     "attach": {
                         "team_1": "{team_1}",
                         "team_2": "{team_2}"
@@ -1616,10 +1600,14 @@
                     "label": "单人组队",
                     "pipeline_override": {
                         "WantedTeamGate": {
-                            "next": [ "CommonPartyCreate" ]
+                            "anchor": {
+                                "PartyFormedNext": "WantedOpenDaily",
+                                "PartyDisbandedNext": "PartyEnd"
+                            },
+                            "next": [ "PartyForm" ]
                         },
                         "ReturnToVillageDone": {
-                            "next": [ "CommonPartyLeave" ]
+                            "next": [ "PartyDisband" ]
                         },
                         "CommonPartyCreate": {
                             "focus": {
@@ -1629,8 +1617,7 @@
                         "CommonPartyCreated": {
                             "focus": {
                                 "Node.Recognition.Succeeded": "已创建单人队伍，并取消「允许玩家自动加入」"
-                            },
-                            "next": [ "WantedOpenDaily" ]
+                            }
                         },
                         "CommonPartyLeft": {
                             "focus": {
