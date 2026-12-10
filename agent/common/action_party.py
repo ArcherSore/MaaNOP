@@ -181,6 +181,11 @@ class PartyCloseAlts(CustomAction):
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         tabs = context.get_node_data(argv.node_name)["attach"]["tabs"]
         for tab in reversed(tabs):
+            x, y, w, h = tab["after"]
+            # 与 TempAccountCloseTab 的识别框取同一个中心点。
+            close_x = x - 26 + (w - 36) // 2
+            close_y = y + 3 + h // 2
+            target = [close_x, close_y, 1, 1]
             closed = context.run_task("PartyCloseAltTab", {
                 "PartyAltTabStillOpen": {
                     "recognition": {
@@ -193,6 +198,25 @@ class PartyCloseAlts(CustomAction):
                     "recognition": {
                         "param": {
                             "roi": tab["after"],
+                        },
+                    },
+                },
+                "PartyHoverAltClose": {
+                    "action": {
+                        "param": {
+                            "target": target,
+                        },
+                    },
+                },
+                "PartyClickAltClose": {
+                    "recognition": {
+                        "param": {
+                            "roi": [close_x - 4, close_y - 4, 9, 9],
+                        },
+                    },
+                    "action": {
+                        "param": {
+                            "target": target,
                         },
                     },
                 },

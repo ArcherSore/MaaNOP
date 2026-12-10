@@ -661,6 +661,33 @@
                 "expected": "账号多开"
             }
         },
-        "next": [ "TempAccountCloseTab" ]
+        "next": [ "PartyHoverAltClose" ]
+    },
+    "PartyHoverAltClose": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "TempAccountCloseTab" ]
+            }
+        },
+        "action": "TouchMove",
+        "next": [ "PartyClickAltClose" ]
+    },
+    "PartyClickAltClose": {
+        "pre_delay": 0,
+        "post_delay": 0,
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "method": 4,
+                "lower": [ 185, 55, 55 ],
+                "upper": [ 255, 168, 168 ],
+                "count": 25
+            }
+        },
+        "action": "Click",
+        "next": [ "TempAccountTabClosed" ]
     }
 }
