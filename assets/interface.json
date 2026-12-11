@@ -121,6 +121,12 @@
             "description": "达到**六道段位**后关闭竞技场。"
         },
         {
+            "name": "SageBattlefieldSignup",
+            "label": "仙界战场",
+            "group": [ "LimitedEvent" ],
+            "entry": "SageBattlefieldSignup"
+        },
+        {
             "name": "ThemeArena",
             "label": "主题竞技场",
             "group": [ "LimitedEvent" ],
