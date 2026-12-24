@@ -92,16 +92,33 @@
     },
     "ClickOnShoppingInsufficientBalance": {
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "template": "alt_accounts/shopping_festival/InsufficientBalance.png",
-                "roi": [ 693, 372, 73, 62 ]
+                "all_of": [ "CommonMerchantInsufficient" ]
             }
         },
         "action": {
-            "type": "Custom",
+            "type": "Swipe",
             "param": {
-                "custom_action": "PreciseClick"
+                "only_hover": true,
+                "duration": 100,
+                "begin": [ 729, 402 ],
+                "end": [ 729, 402 ]
+            }
+        },
+        "next": [ "CancelShoppingInsufficientBalance" ]
+    },
+    "CancelShoppingInsufficientBalance": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "CommonMerchantCancelInsufficient" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 716, 398, 26, 8 ]
             }
         },
         "focus": {
