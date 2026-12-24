@@ -19,7 +19,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/Purchase.png",
-                "roi": [ 741, 408, 174, 93 ]
+                "roi": [ 741, 367, 174, 93 ]
             }
         },
         "next": "FindShoppingFestivalTarget"
@@ -79,7 +79,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/Confirm.png",
-                "roi": [ 534, 370, 155, 121 ]
+                "roi": [ 534, 349, 155, 121 ]
             }
         },
         "action": {
@@ -92,16 +92,33 @@
     },
     "ClickOnShoppingInsufficientBalance": {
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "template": "alt_accounts/shopping_festival/InsufficientBalance.png",
-                "roi": [ 693, 393, 73, 62 ]
+                "all_of": [ "CommonMerchantInsufficient" ]
             }
         },
         "action": {
-            "type": "Custom",
+            "type": "Swipe",
             "param": {
-                "custom_action": "PreciseClick"
+                "only_hover": true,
+                "duration": 100,
+                "begin": [ 729, 402 ],
+                "end": [ 729, 402 ]
+            }
+        },
+        "next": [ "CancelShoppingInsufficientBalance" ]
+    },
+    "CancelShoppingInsufficientBalance": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [ "CommonMerchantCancelInsufficient" ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [ 716, 398, 26, 8 ]
             }
         },
         "focus": {
@@ -114,14 +131,14 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/Confirm.png",
-                "roi": [ 534, 370, 155, 121 ]
+                "roi": [ 534, 349, 155, 121 ]
             }
         },
         "inverse": true,
         "action": {
             "type": "Click",
             "param": {
-                "target": [ 958, 353, 30, 27 ]
+                "target": [ 958, 312, 30, 27 ]
             }
         },
         "focus": {
@@ -134,7 +151,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/Scratch.png",
-                "roi": [ 635, 417, 203, 132 ]
+                "roi": [ 635, 376, 203, 132 ]
             }
         },
         "action": {
@@ -150,7 +167,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/Reward.png",
-                "roi": [ 908, 365, 133, 133 ]
+                "roi": [ 908, 324, 133, 133 ]
             }
         },
         "action": {
@@ -165,7 +182,7 @@
         "action": {
             "type": "Click",
             "param": {
-                "target": [ 568, 548 ]
+                "target": [ 568, 507 ]
             }
         },
         "next": "PasteShoppingFriendName"
@@ -183,7 +200,7 @@
         "action": {
             "type": "Click",
             "param": {
-                "target": [ 571, 565 ]
+                "target": [ 571, 524 ]
             }
         },
         "next": "ProcessShoppingFestivalGifts"
@@ -243,7 +260,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/SelectButton.png",
-                "roi": [ 663, 449, 113, 112 ]
+                "roi": [ 663, 408, 113, 112 ]
             }
         }
     },
@@ -252,7 +269,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/Minus.png",
-                "roi": [ 712, 514, 66, 66 ],
+                "roi": [ 712, 473, 66, 66 ],
                 "threshold": 0.8
             }
         }
@@ -262,7 +279,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/Plus.png",
-                "roi": [ 755, 515, 65, 64 ]
+                "roi": [ 755, 474, 65, 64 ]
             }
         }
     },
@@ -271,7 +288,7 @@
             "type": "TemplateMatch",
             "param": {
                 "template": "alt_accounts/shopping_festival/Send.png",
-                "roi": [ 779, 515, 90, 64 ]
+                "roi": [ 779, 474, 90, 64 ]
             }
         }
     },

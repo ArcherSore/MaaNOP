@@ -138,7 +138,7 @@
         },
         {
             "name": "ShoppingFestivalTask",
-            "label": "购物节送字（微端）",
+            "label": "购物节送字",
             "group": [ "AltAccount" ],
             "entry": "ShoppingFestivalTask",
             "description": "每次消费1500点券，重复运行会出错。\n\n大号须保持在线，并已被各小号加为好友。\n\n首页四个商品中，须至少有一个单价能整除 1500；不会向下翻找商品。",
